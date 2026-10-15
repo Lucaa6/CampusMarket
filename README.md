@@ -3,6 +3,7 @@
 ## Team
 * Covalciuc Luca Mihnea
 * Bulgarescu Vlad Iulian
+* Cocuț Alexandru-Emanuel
 
 
 ## 1. Project Description
