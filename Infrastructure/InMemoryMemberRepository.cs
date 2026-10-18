@@ -1,50 +1,66 @@
-﻿
-
-using System.Collections.Concurrent;
 using CampusMarket.Domain.Members;
-
 
 namespace CampusMarket.Infrastructure;
 
-public sealed class InMemoryMemberRepository:IMemberRepository
+public sealed class InMemoryMemberRepository(InMemoryStore store) : IMemberRepository
 {
-    private  readonly ConcurrentDictionary<Guid, Member> _members = new();
-
     public bool Add(Member member)
     {
-        return _members.TryAdd(member.Id, member);
+        lock (store.Gate)
+        {
+            if (store.Members.ContainsKey(member.Id) ||
+                store.Members.Values.Any(m => m.Email == member.Email))
+                return false;
+
+            store.Members.Add(member.Id, member.Clone());
+            return true;
+        }
     }
 
     public Member? GetById(Guid id)
     {
-        _members.TryGetValue(id, out var member);
-        return member;
+        lock (store.Gate)
+            return store.Members.TryGetValue(id, out var member) ? member.Clone() : null;
     }
 
     public IReadOnlyList<Member> GetAll()
     {
-        return _members.Values.ToList();
+        lock (store.Gate)
+            return store.Members.Values.Select(m => m.Clone()).ToList();
     }
 
+    /// <summary>Unconditional overwrite. Handlers use <see cref="Common.IUnitOfWork"/> instead.</summary>
     public bool Update(Member member)
     {
-        if (!_members.ContainsKey(member.Id))
+        lock (store.Gate)
         {
-            return false;
+            if (!store.Members.ContainsKey(member.Id))
+                return false;
+
+            store.Members[member.Id] = member.Clone();
+            return true;
         }
-        _members[member.Id] = member;
-        return true;
     }
 
     public bool Delete(Guid id)
     {
-        return _members.TryRemove(id, out _);
+        lock (store.Gate)
+            return store.Members.Remove(id);
     }
-    
-    
-    
-    
- 
-    
-    
+
+    public Member? GetByReservationId(Guid reservationId)
+    {
+        lock (store.Gate)
+            return store.Members.Values
+                .FirstOrDefault(m => m.Reservations.Any(r => r.Id == reservationId))
+                ?.Clone();
+    }
+
+    public Member? FindHolderOfActiveReservation(Guid listingId, DateTimeOffset currentTime)
+    {
+        lock (store.Gate)
+            return store.Members.Values
+                .FirstOrDefault(m => m.FindActiveReservationFor(listingId, currentTime) is not null)
+                ?.Clone();
+    }
 }

@@ -1,45 +1,43 @@
-﻿
-using System.Collections.Concurrent;
 using CampusMarket.Domain.Listings;
 
 namespace CampusMarket.Infrastructure;
 
-public sealed class InMemoryListingRepository : IListingRepository
+public sealed class InMemoryListingRepository(InMemoryStore store) : IListingRepository
 {
-    private readonly ConcurrentDictionary<Guid, Listing> _listings = new();
-
     public bool Add(Listing listing)
     {
-        return _listings.TryAdd(listing.Id, listing);
+        lock (store.Gate)
+            return store.Listings.TryAdd(listing.Id, listing.Clone());
     }
 
     public Listing? Get(Guid id)
     {
-        _listings.TryGetValue(id, out var listing);
-        return listing;
-        
+        lock (store.Gate)
+            return store.Listings.TryGetValue(id, out var listing) ? listing.Clone() : null;
     }
-    
 
     public IReadOnlyList<Listing> GetAll()
     {
-        return _listings.Values.ToList();
+        lock (store.Gate)
+            return store.Listings.Values.Select(l => l.Clone()).ToList();
     }
 
-
+    /// <summary>Unconditional overwrite. Handlers use <see cref="Common.IUnitOfWork"/> instead.</summary>
     public bool Update(Listing listing)
     {
-        if (!_listings.ContainsKey(listing.Id))
+        lock (store.Gate)
         {
-            return false;
+            if (!store.Listings.ContainsKey(listing.Id))
+                return false;
+
+            store.Listings[listing.Id] = listing.Clone();
+            return true;
         }
-        
-        _listings[listing.Id] = listing;
-        return true;
     }
 
     public bool Delete(Guid id)
     {
-        return _listings.TryRemove(id, out _);
+        lock (store.Gate)
+            return store.Listings.Remove(id);
     }
 }

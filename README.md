@@ -110,18 +110,30 @@ We divided our code into small, isolated features (slices). Each slice handles e
 
 ## 8. API Routes & Errors
 
-| Method | Endpoint | Description | Errors we handle |
-| :--- | :--- | :--- | :--- |
-| **POST** | `/api/members` | Register a new member | 400: Email already used. |
-| **POST** | `/api/listings` | Create a draft listing | 400: Bad category or negative price. |
-| **PUT** | `/api/listings/{id}/publish` | Move listing to Active | 404: Item not found. |
-| **GET** | `/api/listings` | Search active listings | None (returns empty list if nothing found). |
-| **GET** | `/api/listings/{id}` | Get specific listing | 404: Item not found. |
-| **POST** | `/api/listings/{id}/reserve` | Reserve a listing | **409**: Concurrency conflict.<br>**400**: Too many reservations or already sold. |
-| **POST** | `/api/reservations/{id}/cancel` | Cancel reservation | 400: Reservation already expired. |
-| **POST** | `/api/listings/{id}/confirm-sale` | Mark listing as Sold | 400: Item is not reserved. |
-| **GET** | `/api/members/{id}/reservations`| View my reservations| 404: Member not found. |
-| **POST** | `/api/listings/price-suggestion`| Get AI suggested price | 503: AI Model is down. |
+There is no authentication yet, so the caller identity travels in the request body (`buyerId`, `sellerId`, `memberId`). Errors use RFC 9457 problem details with a stable `code` field.
+
+| Method | Endpoint | Body / query | Success | Errors we handle |
+| :--- | :--- | :--- | :--- | :--- |
+| **POST** | `/api/members` | `firstName, lastName, email` | 201 | 400: invalid data, **email already used**. |
+| **POST** | `/api/listings` | `sellerId, title, category, condition, ageInMonths, askingPrice, currency?` | 201 | 400: bad category/title, negative price or age. 404: seller not found. |
+| **PUT** | `/api/listings/{id}/publish` | `sellerId` | 200 | 404: item not found. 403: not the seller. 400: not a draft. 409: concurrent change. |
+| **GET** | `/api/listings` | `category, minPrice, maxPrice, page=1, pageSize=20 (max 100)` | 200 | 400: invalid paging or price range. Empty list if nothing found. |
+| **GET** | `/api/listings/{id}` | | 200 | 404: item not found. |
+| **POST** | `/api/listings/{id}/reserve` | `buyerId, expectedVersion?` | 201 | **409**: version conflict or already reserved by someone else.<br>400: too many reservations, own listing, sold, not published.<br>404: listing or buyer not found. |
+| **POST** | `/api/reservations/{id}/cancel` | `buyerId` | 200 | 400: already cancelled/completed or expired. 403: not the buyer. 404: not found. |
+| **POST** | `/api/listings/{id}/confirm-sale` | `sellerId` | 200 | 400: item is not reserved, or the reservation expired. 403: not the seller. 404: not found. |
+| **GET** | `/api/members/{id}/reservations` | | 200 | 404: member not found. Status is `Active`, `Cancelled`, `Completed` or `Expired`. |
+| **POST** | `/api/listings/price-suggestion` | `category, condition, ageInMonths, listPrice` | 200 | 400: invalid input. **503**: AI model is down. |
+
+**How the 409 works.** Every `Listing` and `Member` carries a `Version`. Repositories return copies, and the unit of work (`IUnitOfWork.Commit`) writes all changed aggregates atomically only if their stored `Version` still equals the one that was loaded; otherwise nothing is written and the handler returns a 409. A client can also send `expectedVersion` (the version it saw on `GET /api/listings/{id}`) to be rejected early.
+
+**Expired reservations.** A reservation is live for 48h (`TimeProvider`). The listing goes back to `Active` when the next buyer tries to reserve it, and also from a background sweep every `Reservations:SweepIntervalSeconds` (default 60).
+
+**Storage.** `Storage:Provider` in `appsettings.json` is `Sqlite` (EF Core, file `campusmarket.db`, created at startup with `EnsureCreated`, no migrations yet) or `InMemory` (used for quick experiments). With EF, `Version` is a concurrency token on `Listing` and `Member`; `EfUnitOfWork.Commit` runs a single `SaveChanges` and turns `DbUpdateConcurrencyException` into the same 409. Favorites are not mapped yet (not part of the 3-table schema).
+
+**Running it.** `dotnet run` (http://localhost:5253). A Postman collection is in `postman/`; run it top to bottom.
+
+**Tests.** `dotnet test` runs the xUnit project in `CampusMarket.Tests/`: handler and domain tests with a hand-written `FakeClock`, and `Persistence/SqliteConcurrencyTests` against real in-memory SQLite (two DbContexts on one connection stand in for two requests). The package versions in the test project are floating; pin them after the first restore.
 
 ---
 
@@ -132,6 +144,7 @@ We built an AI feature using ML.NET (FastTree model) to suggest prices for selle
 * **What it looks at:** It checks the item's Category, Condition, Age, and the initial asking price.
 * **What it tries to guess:** The actual price the item will sell for.
 * **How we train it:** To suggest a price, the ML.NET model needs to look at historical sales. Since our application is brand new and the database is empty, we will write a script to generate a synthetic CSV file filled with simulated sales data. We will use a separate console tool to train the model on this CSV, which will output a price-model.zip file. Our main API will load this zip file at startup to make predictions. In the future, the model can be retrained using real items from our database that reach the 'Sold' status
+* **Current state:** the endpoint and the `IPriceSuggester` port are in place. `Ai:Provider` in `appsettings.json` is `Fake` (a fixed, deterministic formula, marked `"source": "fake"`); any other value, including `MlNet`, answers 503 until the ML.NET implementation and the Train tool are added.
 * **Good to know:** The AI only gives a suggestion. It is up to the seller to accept it or put their own price. We will evaluate the AI by checking its Mean Absolute Error (MAE) against a simple average price.
 
 ---

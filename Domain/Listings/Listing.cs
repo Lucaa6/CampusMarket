@@ -1,4 +1,4 @@
-﻿using CampusMarket.Domain.Members;
+using CampusMarket.Domain.Members;
 
 namespace CampusMarket.Domain.Listings;
 
@@ -44,6 +44,32 @@ public sealed class Listing
         Version = 1;
         CreatedAt = createdAt ?? DateTimeOffset.UtcNow;
     }
+
+    // Used by EF Core when materializing rows.
+    private Listing()
+    {
+        Title = null!;
+        Category = null!;
+        AskingPrice = null!;
+    }
+
+    private Listing(Listing other)
+    {
+        Id = other.Id;
+        SellerId = other.SellerId;
+        Title = other.Title;
+        Category = other.Category;
+        Condition = other.Condition;
+        AgeInMonths = other.AgeInMonths;
+        AskingPrice = other.AskingPrice;
+        Status = other.Status;
+        Version = other.Version;
+        CreatedAt = other.CreatedAt;
+        _favoritedBy.AddRange(other._favoritedBy);
+    }
+
+    /// <summary>Independent copy used by the repositories so that a stored instance is never mutated in place.</summary>
+    public Listing Clone() => new(this);
 
     public void UpdateDetails(
         string title,

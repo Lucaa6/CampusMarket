@@ -1,4 +1,4 @@
-﻿using CampusMarket.Domain.Listings;
+using CampusMarket.Domain.Listings;
 using CampusMarket.Domain.Reservations;
 
 namespace CampusMarket.Domain.Members;
@@ -15,6 +15,7 @@ public sealed class Member
     public string LastName { get; private set; }
     public string Email { get; private set; }
     public DateTimeOffset RegisteredAt { get; private set; }
+    public int Version { get; private set; }
 
     public IReadOnlyList<Reservation> Reservations => _reservations.AsReadOnly();
     public IReadOnlyList<FavoriteListing> FavoriteListings => _favoriteListings.AsReadOnly();
@@ -28,7 +29,31 @@ public sealed class Member
         LastName = lastName.Trim();
         Email = email.Trim().ToLowerInvariant();
         RegisteredAt = registeredAt ?? DateTimeOffset.UtcNow;
+        Version = 1;
     }
+
+    // Used by EF Core when materializing rows.
+    private Member()
+    {
+        FirstName = null!;
+        LastName = null!;
+        Email = null!;
+    }
+
+    private Member(Member other)
+    {
+        Id = other.Id;
+        FirstName = other.FirstName;
+        LastName = other.LastName;
+        Email = other.Email;
+        RegisteredAt = other.RegisteredAt;
+        Version = other.Version;
+        _reservations.AddRange(other._reservations.Select(r => r.Clone()));
+        _favoriteListings.AddRange(other._favoriteListings);
+    }
+
+    /// <summary>Independent copy used by the repositories so that a stored instance is never mutated in place.</summary>
+    public Member Clone() => new(this);
 
     public void UpdateProfile(string firstName, string lastName, string email)
     {
@@ -51,8 +76,35 @@ public sealed class Member
 
         var reservation = new Reservation(Id, listing.Id, currentTime);
         _reservations.Add(reservation);
+        Version++;
         return reservation;
     }
+
+    public Reservation CancelReservation(Guid reservationId, Listing listing, DateTimeOffset currentTime)
+    {
+        var reservation = _reservations.FirstOrDefault(r => r.Id == reservationId)
+            ?? throw new InvalidOperationException("Reservation not found for this member.");
+
+        reservation.Cancel(listing, currentTime);
+        Version++;
+        return reservation;
+    }
+
+    /// <summary>Called on the buyer who holds the reservation, when the seller confirms the sale.</summary>
+    public Reservation ConfirmSaleOf(Listing listing, DateTimeOffset currentTime)
+    {
+        ArgumentNullException.ThrowIfNull(listing);
+
+        var reservation = _reservations.FirstOrDefault(r => r.ListingId == listing.Id && r.IsActive(currentTime))
+            ?? throw new InvalidOperationException("No active reservation for this listing.");
+
+        reservation.ConfirmSale(listing, currentTime);
+        Version++;
+        return reservation;
+    }
+
+    public Reservation? FindActiveReservationFor(Guid listingId, DateTimeOffset currentTime) =>
+        _reservations.FirstOrDefault(r => r.ListingId == listingId && r.IsActive(currentTime));
 
     public void AddFavorite(Listing listing, DateTimeOffset? addedAt = null)
     {
