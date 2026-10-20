@@ -1,4 +1,3 @@
 <Solution>
   <Project Path="CampusMarket.csproj" />
-  <Project Path="CampusMarket.Tests/CampusMarket.Tests.csproj" />
 </Solution>

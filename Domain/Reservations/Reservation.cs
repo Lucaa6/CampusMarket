@@ -1,4 +1,4 @@
-using CampusMarket.Domain.Listings;
+﻿using CampusMarket.Domain.Listings;
 
 namespace CampusMarket.Domain.Reservations;
 
@@ -28,23 +28,6 @@ public sealed class Reservation
         ExpiresAt = createdAt.Add(DefaultDuration);
         Status = ReservationStatus.Active;
     }
-
-    // Used by EF Core when materializing rows.
-    private Reservation()
-    {
-    }
-
-    private Reservation(Reservation other)
-    {
-        Id = other.Id;
-        BuyerId = other.BuyerId;
-        ListingId = other.ListingId;
-        CreatedAt = other.CreatedAt;
-        ExpiresAt = other.ExpiresAt;
-        Status = other.Status;
-    }
-
-    public Reservation Clone() => new(this);
 
     public bool IsActive(DateTimeOffset currentTime) =>
         Status == ReservationStatus.Active && currentTime < ExpiresAt;

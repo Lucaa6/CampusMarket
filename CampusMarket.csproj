@@ -6,17 +6,4 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.*" />
-  </ItemGroup>
-
-  <!-- The test project lives in a subfolder; keep it out of the API project's globs. -->
-  <ItemGroup>
-    <Compile Remove="CampusMarket.Tests/**" />
-    <Content Remove="CampusMarket.Tests/**" />
-    <Content Remove="postman/**" />
-    <EmbeddedResource Remove="CampusMarket.Tests/**" />
-    <None Remove="CampusMarket.Tests/**" />
-  </ItemGroup>
-
 </Project>
