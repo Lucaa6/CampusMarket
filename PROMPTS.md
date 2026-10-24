@@ -16,3 +16,11 @@
 
 ### Prompt 4
 * **Prompt:** Reimplement the previos task correctly using the attached files : `Money.cs` and `FavoriteListing.cs`
+
+## Unit-testing Skill
+
+### Prompt 5
+* **Prompt:** Parts 1 and 2 are done. Do part 3: write the `unit-testing` skill in `.claude/skills/unit-testing/SKILL.md` (xUnit + FluentAssertions 7.*, Given_When_Then naming, AAA, fakes, fake clock, 100% coverage of Domain and handlers) and then generate the unit tests by following it.
+* **Skill that ran:** `unit-testing`.
+* **Issue:** _(fill in after the first `dotnet test` run on your machine: failing tests, coverage gaps, naming violations, and what you changed in the skill)_
+* **Skill change:** _(before/after of the SKILL.md rule you fixed)_

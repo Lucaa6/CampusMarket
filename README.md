@@ -172,3 +172,13 @@ The work is split into 6 sprints, each taking 2 weeks.
 | DELETE | `/api/members/{id}` | `DeleteMember` | 204 | 404 |
 
 Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) and `InvalidOperationException` for a rule broken by the current state (→ 409). A missing item is `null` / `false` from the repository (→ 404). The endpoints only depend on `IListingRepository`, `IMemberRepository` and the domain service `MemberDirectory` (unique email), never on the in-memory classes.
+
+---
+
+## 12. Unit tests & coverage
+
+1. Run the tests: `dotnet test tests/CampusMarket.Tests` (xUnit + FluentAssertions 7.*, hand-written fakes, no mocking library).
+2. Collect coverage: `dotnet test tests/CampusMarket.Tests --settings tests/coverage.runsettings --collect:"XPlat Code Coverage" --results-directory tests/TestResults`
+3. Install the report tool once: `dotnet tool install --global dotnet-reportgenerator-globaltool`
+4. Build the report: `reportgenerator -reports:"tests/TestResults/**/coverage.cobertura.xml" -targetdir:coverage-report -reporttypes:"Html;TextSummary;MarkdownSummaryGithub"`
+5. Open `coverage-report/index.html` (target: 100% of `Domain` and handlers; exclusions are listed in `COVERAGE.md`).
