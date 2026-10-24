@@ -1,4 +1,3 @@
-﻿
 using System.Collections.Concurrent;
 using CampusMarket.Domain.Listings;
 
@@ -17,15 +16,12 @@ public sealed class InMemoryListingRepository : IListingRepository
     {
         _listings.TryGetValue(id, out var listing);
         return listing;
-        
     }
-    
 
     public IReadOnlyList<Listing> GetAll()
     {
         return _listings.Values.ToList();
     }
-
 
     public bool Update(Listing listing)
     {
@@ -33,7 +29,7 @@ public sealed class InMemoryListingRepository : IListingRepository
         {
             return false;
         }
-        
+
         _listings[listing.Id] = listing;
         return true;
     }

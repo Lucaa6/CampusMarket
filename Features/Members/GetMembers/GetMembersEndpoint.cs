@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CampusMarket.Features.Members.GetMembers;
 
-/// <summary>Optional filter: /api/members?email=ana@campus.ro</summary>
 public sealed record GetMembersRequest(string? Email);
 
 public sealed record GetMembersItem(

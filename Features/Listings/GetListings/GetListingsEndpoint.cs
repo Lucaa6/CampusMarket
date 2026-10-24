@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CampusMarket.Features.Listings.GetListings;
 
-/// <summary>Optional filters: /api/listings?category=books&amp;status=Active</summary>
 public sealed record GetListingsRequest(string? Category, ListingStatus? Status);
 
 public sealed record GetListingsItem(

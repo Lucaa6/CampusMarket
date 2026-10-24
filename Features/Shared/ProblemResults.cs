@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CampusMarket.Features.Shared;
 
-/// <summary>Builds consistent ProblemDetails bodies using TypedResults.</summary>
 public static class ProblemResults
 {
     public static BadRequest<ProblemDetails> Invalid(string detail) =>

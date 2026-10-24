@@ -40,7 +40,7 @@ public static class UpdateMemberEndpoint
         {
             return ProblemResults.Invalid(ex.Message);
         }
-        catch (InvalidOperationException ex) // email used by another member
+        catch (InvalidOperationException ex)
         {
             return ProblemResults.Conflict(ex.Message);
         }

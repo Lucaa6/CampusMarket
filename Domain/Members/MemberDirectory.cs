@@ -1,9 +1,5 @@
 namespace CampusMarket.Domain.Members;
 
-/// <summary>
-/// Domain service: rules that span several members (email must be unique).
-/// Depends only on <see cref="IMemberRepository"/>, never on a concrete store.
-/// </summary>
 public sealed class MemberDirectory
 {
     private readonly IMemberRepository _members;
@@ -14,11 +10,9 @@ public sealed class MemberDirectory
         _members = members ?? throw new ArgumentNullException(nameof(members));
     }
 
-    /// <exception cref="ArgumentException">Invalid profile data.</exception>
-    /// <exception cref="DuplicateEmailException">Email already used.</exception>
     public Member Register(string firstName, string lastName, string email)
     {
-        var member = new Member(firstName, lastName, email); // validates
+        var member = new Member(firstName, lastName, email);
 
         lock (_gate)
         {
@@ -32,12 +26,9 @@ public sealed class MemberDirectory
         return member;
     }
 
-    /// <returns>The updated member, or <c>null</c> if it does not exist.</returns>
-    /// <exception cref="ArgumentException">Invalid profile data.</exception>
-    /// <exception cref="DuplicateEmailException">Email used by another member.</exception>
     public Member? ChangeProfile(Guid id, string firstName, string lastName, string email)
     {
-        var candidate = new Member(firstName, lastName, email); // validates + normalizes
+        var candidate = new Member(firstName, lastName, email);
 
         lock (_gate)
         {

@@ -53,17 +53,17 @@ public static class UpdateListingEndpoint
                 request.AgeInMonths,
                 new Money(request.Price, request.Currency));
         }
-        catch (ArgumentException ex)            // invalid data
+        catch (ArgumentException ex)
         {
             return ProblemResults.Invalid(ex.Message);
         }
-        catch (InvalidOperationException ex)    // state rule (e.g. sold listing)
+        catch (InvalidOperationException ex)
         {
             return ProblemResults.Conflict(ex.Message);
         }
 
         if (!repository.Update(listing))
-            return TypedResults.NotFound();     // deleted concurrently
+            return TypedResults.NotFound();
 
         return TypedResults.Ok(UpdateListingResponse.From(listing));
     }

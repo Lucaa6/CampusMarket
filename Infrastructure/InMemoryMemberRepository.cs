@@ -1,14 +1,11 @@
-﻿
-
 using System.Collections.Concurrent;
 using CampusMarket.Domain.Members;
 
-
 namespace CampusMarket.Infrastructure;
 
-public sealed class InMemoryMemberRepository:IMemberRepository
+public sealed class InMemoryMemberRepository : IMemberRepository
 {
-    private  readonly ConcurrentDictionary<Guid, Member> _members = new();
+    private readonly ConcurrentDictionary<Guid, Member> _members = new();
 
     public bool Add(Member member)
     {
@@ -40,11 +37,4 @@ public sealed class InMemoryMemberRepository:IMemberRepository
     {
         return _members.TryRemove(id, out _);
     }
-    
-    
-    
-    
- 
-    
-    
 }

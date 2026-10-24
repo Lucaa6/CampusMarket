@@ -36,7 +36,7 @@ public static class CreateMemberEndpoint
         {
             return ProblemResults.Invalid(ex.Message);
         }
-        catch (InvalidOperationException ex) // duplicate email / duplicate Id
+        catch (InvalidOperationException ex)
         {
             return ProblemResults.Conflict(ex.Message);
         }
