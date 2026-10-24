@@ -1,22 +1,8 @@
-using CampusMarket.Domain.Members;
 using CampusMarket.Features.Shared;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CampusMarket.Features.Members.CreateMember;
-
-public sealed record CreateMemberRequest(string FirstName, string LastName, string Email);
-
-public sealed record CreateMemberResponse(
-    Guid Id,
-    string FirstName,
-    string LastName,
-    string Email,
-    DateTimeOffset RegisteredAt)
-{
-    public static CreateMemberResponse From(Member m) =>
-        new(m.Id, m.FirstName, m.LastName, m.Email, m.RegisteredAt);
-}
 
 public static class CreateMemberEndpoint
 {
@@ -25,20 +11,19 @@ public static class CreateMemberEndpoint
 
     private static Results<Created<CreateMemberResponse>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
         CreateMemberRequest request,
-        MemberDirectory directory)
+        ICommandHandler<CreateMemberCommand, Result<CreateMemberResponse>> handler)
     {
-        try
+        var command = new CreateMemberCommand(request.FirstName, request.LastName, request.Email);
+        var result = handler.Handle(command);
+
+        if (result.IsSuccess)
+            return TypedResults.Created($"/api/members/{result.Value!.Id}", result.Value);
+
+        return result.Error!.Type switch
         {
-            var member = directory.Register(request.FirstName, request.LastName, request.Email);
-            return TypedResults.Created($"/api/members/{member.Id}", CreateMemberResponse.From(member));
-        }
-        catch (ArgumentException ex)
-        {
-            return ProblemResults.Invalid(ex.Message);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return ProblemResults.Conflict(ex.Message);
-        }
+            ErrorType.Validation => ProblemResults.Invalid(result.Error.Message),
+            ErrorType.Conflict => ProblemResults.Conflict(result.Error.Message),
+            _ => ProblemResults.Invalid(result.Error.Message)
+        };
     }
 }

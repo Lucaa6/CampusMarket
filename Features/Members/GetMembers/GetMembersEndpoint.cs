@@ -1,23 +1,7 @@
-using CampusMarket.Domain.Members;
+using CampusMarket.Features.Shared;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
 
 namespace CampusMarket.Features.Members.GetMembers;
-
-public sealed record GetMembersRequest(string? Email);
-
-public sealed record GetMembersItem(
-    Guid Id,
-    string FirstName,
-    string LastName,
-    string Email,
-    DateTimeOffset RegisteredAt)
-{
-    public static GetMembersItem From(Member m) =>
-        new(m.Id, m.FirstName, m.LastName, m.Email, m.RegisteredAt);
-}
-
-public sealed record GetMembersResponse(int Count, IReadOnlyList<GetMembersItem> Items);
 
 public static class GetMembersEndpoint
 {
@@ -26,21 +10,9 @@ public static class GetMembersEndpoint
 
     private static Ok<GetMembersResponse> Handle(
         [AsParameters] GetMembersRequest request,
-        IMemberRepository repository)
+        IQueryHandler<GetMembersQuery, Result<GetMembersResponse>> handler)
     {
-        IEnumerable<Member> members = repository.GetAll();
-
-        if (!string.IsNullOrWhiteSpace(request.Email))
-        {
-            var email = request.Email.Trim();
-            members = members.Where(m => m.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
-        }
-
-        var items = members
-            .OrderBy(m => m.RegisteredAt)
-            .Select(GetMembersItem.From)
-            .ToList();
-
-        return TypedResults.Ok(new GetMembersResponse(items.Count, items));
+        var result = handler.Handle(new GetMembersQuery(request.Email));
+        return TypedResults.Ok(result.Value!);
     }
 }

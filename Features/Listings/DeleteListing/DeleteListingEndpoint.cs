@@ -1,4 +1,4 @@
-using CampusMarket.Domain.Listings;
+using CampusMarket.Features.Shared;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace CampusMarket.Features.Listings.DeleteListing;
@@ -10,9 +10,11 @@ public static class DeleteListingEndpoint
 
     private static Results<NoContent, NotFound> Handle(
         Guid id,
-        IListingRepository repository)
+        ICommandHandler<DeleteListingCommand, Result> handler)
     {
-        return repository.Delete(id)
+        var result = handler.Handle(new DeleteListingCommand(id));
+
+        return result.IsSuccess
             ? TypedResults.NoContent()
             : TypedResults.NotFound();
     }

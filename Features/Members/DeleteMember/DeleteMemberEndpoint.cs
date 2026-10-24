@@ -1,4 +1,4 @@
-using CampusMarket.Domain.Members;
+using CampusMarket.Features.Shared;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace CampusMarket.Features.Members.DeleteMember;
@@ -10,9 +10,11 @@ public static class DeleteMemberEndpoint
 
     private static Results<NoContent, NotFound> Handle(
         Guid id,
-        IMemberRepository repository)
+        ICommandHandler<DeleteMemberCommand, Result> handler)
     {
-        return repository.Delete(id)
+        var result = handler.Handle(new DeleteMemberCommand(id));
+
+        return result.IsSuccess
             ? TypedResults.NoContent()
             : TypedResults.NotFound();
     }

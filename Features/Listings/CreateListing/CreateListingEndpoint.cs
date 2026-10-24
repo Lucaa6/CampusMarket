@@ -1,35 +1,8 @@
-using CampusMarket.Domain.Listings;
 using CampusMarket.Features.Shared;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CampusMarket.Features.Listings.CreateListing;
-
-public sealed record CreateListingRequest(
-    Guid SellerId,
-    string Title,
-    string Category,
-    ListingCondition Condition,
-    int AgeInMonths,
-    decimal Price,
-    string Currency = "RON");
-
-public sealed record CreateListingResponse(
-    Guid Id,
-    Guid SellerId,
-    string Title,
-    string Category,
-    ListingCondition Condition,
-    int AgeInMonths,
-    MoneyResponse AskingPrice,
-    ListingStatus Status,
-    int Version,
-    DateTimeOffset CreatedAt)
-{
-    public static CreateListingResponse From(Listing l) => new(
-        l.Id, l.SellerId, l.Title, l.Category, l.Condition, l.AgeInMonths,
-        MoneyResponse.From(l.AskingPrice), l.Status, l.Version, l.CreatedAt);
-}
 
 public static class CreateListingEndpoint
 {
@@ -38,27 +11,27 @@ public static class CreateListingEndpoint
 
     private static Results<Created<CreateListingResponse>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
         CreateListingRequest request,
-        IListingRepository repository)
+        ICommandHandler<CreateListingCommand, Result<CreateListingResponse>> handler)
     {
-        Listing listing;
-        try
-        {
-            listing = new Listing(
-                request.SellerId,
-                request.Title,
-                request.Category,
-                request.Condition,
-                request.AgeInMonths,
-                new Money(request.Price, request.Currency));
-        }
-        catch (ArgumentException ex)
-        {
-            return ProblemResults.Invalid(ex.Message);
-        }
+        var command = new CreateListingCommand(
+            request.SellerId,
+            request.Title,
+            request.Category,
+            request.Condition,
+            request.AgeInMonths,
+            request.Price,
+            request.Currency);
 
-        if (!repository.Add(listing))
-            return ProblemResults.Conflict("A listing with this Id already exists.");
+        var result = handler.Handle(command);
 
-        return TypedResults.Created($"/api/listings/{listing.Id}", CreateListingResponse.From(listing));
+        if (result.IsSuccess)
+            return TypedResults.Created($"/api/listings/{result.Value!.Id}", result.Value);
+
+        return result.Error!.Type switch
+        {
+            ErrorType.Validation => ProblemResults.Invalid(result.Error.Message),
+            ErrorType.Conflict => ProblemResults.Conflict(result.Error.Message),
+            _ => ProblemResults.Invalid(result.Error.Message)
+        };
     }
 }
