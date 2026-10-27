@@ -8,10 +8,10 @@ public static class CreateListingEndpoint
 {
     public static void Map(RouteGroupBuilder group) =>
         group.MapPost("/", Handle).WithName("CreateListing");
-
+    
     private static Results<Created<CreateListingResponse>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
-        CreateListingRequest request,
-        ICommandHandler<CreateListingCommand, Result<CreateListingResponse>> handler)
+        [FromBody] CreateListingRequest request, 
+        [FromServices] ICommandHandler<CreateListingCommand, Result<CreateListingResponse>> handler)
     {
         var command = new CreateListingCommand(
             request.SellerId,
