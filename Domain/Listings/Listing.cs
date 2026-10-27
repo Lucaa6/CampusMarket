@@ -18,7 +18,7 @@ public sealed class Listing
     public DateTimeOffset CreatedAt { get; private set; }
 
     public IReadOnlyList<FavoriteListing> FavoritedBy => _favoritedBy.AsReadOnly();
-
+    private Listing() { }
     public Listing(
         Guid sellerId,
         string title,

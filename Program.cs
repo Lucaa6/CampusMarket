@@ -19,7 +19,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connect
 
 builder.Services.AddScoped<IListingRepository, EfListingRepository>();
 builder.Services.AddScoped<IMemberRepository, EfMemberRepository>();
-builder.Services.AddSingleton<MemberDirectory>();
+builder.Services.AddScoped<MemberDirectory>();
 builder.Services.AddCqrsHandlers();
 
 var app = builder.Build();

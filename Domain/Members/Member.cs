@@ -6,7 +6,7 @@ namespace CampusMarket.Domain.Members;
 public sealed class Member
 {
     public const int MaxActiveReservations = 3;
-
+    private Member() { }
     private readonly List<Reservation> _reservations = new();
     private readonly List<FavoriteListing> _favoriteListings = new();
 

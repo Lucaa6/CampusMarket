@@ -25,4 +25,8 @@
     <ProjectReference Include="../../CampusMarket.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Support\" />
+  </ItemGroup>
+
 </Project>

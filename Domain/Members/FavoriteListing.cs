@@ -2,6 +2,7 @@
 
 public sealed class FavoriteListing
 {
+    private FavoriteListing() { }
     public Guid MemberId { get; private set; }
     public Guid ListingId { get; private set; }
     public DateTimeOffset AddedAt { get; private set; }
