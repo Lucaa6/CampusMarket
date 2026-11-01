@@ -1,0 +1,60 @@
+@baseUrl = http://localhost:5253
+@sellerId = 00000000-0000-0000-0000-000000000000
+@buyerId = 00000000-0000-0000-0000-000000000000
+@listingId = 00000000-0000-0000-0000-000000000000
+@reservationId = 00000000-0000-0000-0000-000000000000
+
+
+### 1. Creeaza Vanzator
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+
+{
+  "firstName": "Vanzator",
+  "lastName": "Campus",
+  "email": "seller@campus.ro"
+}
+
+### 2. Creeaza Cumparator
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+
+{
+  "firstName": "Cumparator",
+  "lastName": "Campus",
+  "email": "buyer@campus.ro"
+}
+
+### 3. Creeaza Anunt
+POST {{baseUrl}}/api/listings
+Content-Type: application/json
+
+{
+  "sellerId": "{{sellerId}}",
+  "title": "Manual Analiza Matematica",
+  "category": "Books",
+  "condition": "Good",
+  "ageInMonths": 2,
+  "price": 45,
+  "currency": "RON"
+}
+
+### 4. Publica Anuntul (Draft -> Active)
+POST {{baseUrl}}/api/listings/{{listingId}}/publish
+
+### 5. Rezerva Anuntul
+POST {{baseUrl}}/api/listings/{{listingId}}/reserve
+Content-Type: application/json
+
+{
+  "buyerId": "{{buyerId}}"
+}
+
+### 6. Vezi Rezervarile Cumparatorului
+GET {{baseUrl}}/api/members/{{buyerId}}/reservations
+
+### 7. Anuleaza Rezervarea (Anuntul revine in starea Active)
+POST {{baseUrl}}/api/reservations/{{reservationId}}/cancel
+
+### 8. SAU Confirma Vanzarea (Anuntul devine Sold)
+POST {{baseUrl}}/api/listings/{{listingId}}/confirm-sale

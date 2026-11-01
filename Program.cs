@@ -1,8 +1,10 @@
 using System.Text.Json.Serialization;
 using CampusMarket.Domain.Listings;
 using CampusMarket.Domain.Members;
+using CampusMarket.Domain.Reservations;
 using CampusMarket.Features.Listings;
 using CampusMarket.Features.Members;
+using CampusMarket.Features.Reservations;
 using CampusMarket.Features.Shared;
 using CampusMarket.Infrastructure.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -17,8 +19,10 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
 
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IListingRepository, EfListingRepository>();
 builder.Services.AddScoped<IMemberRepository, EfMemberRepository>();
+builder.Services.AddScoped<IReservationRepository, EfReservationRepository>();
 builder.Services.AddScoped<MemberDirectory>();
 builder.Services.AddCqrsHandlers();
 
@@ -33,6 +37,7 @@ app.MapGet("/", () => "CampusMarket API");
 
 app.MapListingsEndpoints();
 app.MapMembersEndpoints();
+app.MapReservationsEndpoints();
 
 app.Run();
 

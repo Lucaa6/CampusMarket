@@ -1,10 +1,12 @@
-﻿using CampusMarket.Domain.Listings;
+using CampusMarket.Domain.Listings;
 
 namespace CampusMarket.Domain.Reservations;
 
 public sealed class Reservation
 {
     public static readonly TimeSpan DefaultDuration = TimeSpan.FromHours(48);
+
+    private Reservation() { }
 
     public Guid Id { get; private set; }
     public Guid BuyerId { get; private set; }

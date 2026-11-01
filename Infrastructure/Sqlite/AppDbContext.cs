@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using CampusMarket.Domain.Listings;
 using CampusMarket.Domain.Members;
 using CampusMarket.Domain.Reservations;
@@ -15,6 +15,7 @@ public sealed class AppDbContext : DbContext
 
     public DbSet<Listing> Listings => Set<Listing>();
     public DbSet<Member> Members => Set<Member>();
+    public DbSet<Reservation> Reservations => Set<Reservation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -34,6 +35,7 @@ public sealed class AppDbContext : DbContext
             entity.Property(l => l.Condition).HasConversion<string>();
             entity.Property(l => l.Status).HasConversion<string>();
             entity.Property(l => l.AskingPrice).HasConversion(moneyConverter).IsRequired();
+            entity.Property(l => l.Version).IsConcurrencyToken();
         });
 
         modelBuilder.Entity<Member>(entity =>

@@ -1,0 +1,68 @@
+using CampusMarket.Domain.Reservations;
+using Microsoft.EntityFrameworkCore;
+
+namespace CampusMarket.Infrastructure.Sqlite;
+
+public sealed class EfReservationRepository : IReservationRepository
+{
+    private readonly AppDbContext _db;
+
+    public EfReservationRepository(AppDbContext db) => _db = db;
+
+    public bool Add(Reservation reservation)
+    {
+        if (_db.Reservations.Any(r => r.Id == reservation.Id))
+            return false;
+
+        _db.Reservations.Add(reservation);
+        _db.SaveChanges();
+        return true;
+    }
+
+    public Reservation? GetById(Guid id)
+    {
+        return _db.Reservations.FirstOrDefault(r => r.Id == id);
+    }
+
+    public IReadOnlyList<Reservation> GetByBuyerId(Guid buyerId)
+    {
+        return _db.Reservations
+            .Where(r => r.BuyerId == buyerId)
+            .OrderByDescending(r => r.CreatedAt)
+            .ToList();
+    }
+
+    public IReadOnlyList<Reservation> GetByListingId(Guid listingId)
+    {
+        return _db.Reservations
+            .Where(r => r.ListingId == listingId)
+            .OrderByDescending(r => r.CreatedAt)
+            .ToList();
+    }
+
+    public bool Update(Reservation reservation)
+    {
+        if (_db.Entry(reservation).State == EntityState.Detached)
+        {
+            if (!_db.Reservations.Any(r => r.Id == reservation.Id))
+                return false;
+
+            _db.Reservations.Update(reservation);
+        }
+
+        _db.SaveChanges();
+        return true;
+    }
+
+    public bool Delete(Guid id)
+    {
+        var existing = _db.Reservations.Find(id);
+        if (existing is null)
+            return false;
+
+        _db.Reservations.Remove(existing);
+        _db.SaveChanges();
+        return true;
+    }
+}
+
