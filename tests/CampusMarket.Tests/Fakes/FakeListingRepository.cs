@@ -20,7 +20,13 @@ public sealed class FakeListingRepository : IListingRepository
 
     public Listing? GetById(Guid id) => _items.GetValueOrDefault(id);
 
-    public IReadOnlyList<Listing> GetAll() => _items.Values.ToList();
+    public IReadOnlyList<Listing> GetAll(string? category = null, ListingStatus? status = null, string? searchTerm = null,ListingCondition? condition = null , int pageNumber = 1, int pageSize = 10)
+    {
+        return _items.Values
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+    }
 
     public bool Update(Listing listing)
     {

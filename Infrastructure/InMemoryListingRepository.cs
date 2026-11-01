@@ -18,9 +18,20 @@ public sealed class InMemoryListingRepository : IListingRepository
         return listing;
     }
 
-    public IReadOnlyList<Listing> GetAll()
+    public IReadOnlyList<Listing> GetAll(string? category = null, ListingStatus? status = null, string? searchTerm = null,ListingCondition? condition = null, int pageNumber = 1, int pageSize = 10)
     {
-        return _listings.Values.ToList();
+        var query = _listings.Values.AsEnumerable();
+    
+        if (!string.IsNullOrWhiteSpace(category)) 
+            query = query.Where(l => l.Category.Equals(category, StringComparison.OrdinalIgnoreCase));
+        
+        if (status.HasValue) 
+            query = query.Where(l => l.Status == status.Value);
+        
+        if (!string.IsNullOrWhiteSpace(searchTerm)) 
+            query = query.Where(l => l.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+        
+        return query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
     }
 
     public bool Update(Listing listing)

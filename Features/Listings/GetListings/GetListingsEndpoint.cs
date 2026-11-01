@@ -12,7 +12,13 @@ public static class GetListingsEndpoint
         [AsParameters] GetListingsRequest request,
         IQueryHandler<GetListingsQuery, Result<GetListingsResponse>> handler)
     {
-        var result = handler.Handle(new GetListingsQuery(request.Category, request.Status));
+        var result = handler.Handle(new GetListingsQuery(
+            request.Category, 
+            request.Status, 
+            request.SearchTerm,
+            request.Condition,
+            request.PageNumber, 
+            request.PageSize));
         return TypedResults.Ok(result.Value!);
     }
 }

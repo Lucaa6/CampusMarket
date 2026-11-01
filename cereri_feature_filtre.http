@@ -1,0 +1,38 @@
+﻿### Creare Anunt 1 - Laptop (Good)
+POST http://localhost:5253/api/listings
+Content-Type: application/json
+
+{
+  "sellerId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "title": "MacBook Pro",
+  "category": "Laptops",
+  "condition": "New",
+  "ageInMonths": 10,
+  "price": 5000,
+  "currency": "RON"
+}
+
+### Creare Anunt 2 - Carte (New)
+POST http://localhost:5253/api/listings
+Content-Type: application/json
+
+{
+  "sellerId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "title": "Calculus 101",
+  "category": "Books",
+  "condition": "Good",
+  "ageInMonths": 0,
+  "price": 50,
+  "currency": "RON"
+}
+### Extrage absolut tot
+GET http://localhost:5253/api/listings
+
+### Filtrare - dupa categorie
+GET http://localhost:5253/api/listings?category=Laptops
+
+### Filtrare - dupa conditie
+GET http://localhost:5253/api/listings?condition=New
+
+### Paginare - un singur element
+GET http://localhost:5253/api/listings?pageNumber=1&pageSize=1

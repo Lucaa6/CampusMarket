@@ -28,10 +28,27 @@ public sealed class EfListingRepository : IListingRepository
             .FirstOrDefault(l => l.Id == id);
     }
 
-    public IReadOnlyList<Listing> GetAll()
+    public IReadOnlyList<Listing> GetAll(string? category = null, ListingStatus? status = null, string? searchTerm = null,ListingCondition? condition = null, int pageNumber = 1, int pageSize = 10)
     {
-        return _db.Listings
-            .Include(l => l.FavoritedBy)
+        var query = _db.Listings.Include(l => l.FavoritedBy).AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(category))
+            query = query.Where(l => l.Category == category);
+
+        if (status.HasValue)
+            query = query.Where(l => l.Status == status.Value);
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+            query = query.Where(l => l.Title.Contains(searchTerm));
+        
+        if (condition.HasValue)
+        {
+            query = query.Where(l => l.Condition == condition.Value);
+        }
+
+        return query
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
             .ToList();
     }
 
