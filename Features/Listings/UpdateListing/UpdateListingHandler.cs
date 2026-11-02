@@ -1,3 +1,4 @@
+using CampusMarket.Domain.Common;
 using CampusMarket.Domain.Listings;
 using CampusMarket.Features.Shared;
 
@@ -36,8 +37,15 @@ public sealed class UpdateListingHandler : ICommandHandler<UpdateListingCommand,
             return Result<UpdateListingResponse>.Conflict(ex.Message);
         }
 
-        if (!_repository.Update(listing))
-            return Result<UpdateListingResponse>.NotFound("Listing was deleted concurrently.");
+        try
+        {
+            if (!_repository.Update(listing))
+                return Result<UpdateListingResponse>.NotFound("Listing was deleted concurrently.");
+        }
+        catch (ConcurrencyConflictException ex)
+        {
+            return Result<UpdateListingResponse>.Conflict(ex.Message);
+        }
 
         return Result<UpdateListingResponse>.Success(UpdateListingResponse.From(listing));
     }

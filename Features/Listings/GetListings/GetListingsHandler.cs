@@ -12,8 +12,15 @@ public sealed class GetListingsHandler : IQueryHandler<GetListingsQuery, Result<
         _repository = repository;
     }
 
+    public const int MaxPageSize = 100;
+
     public Result<GetListingsResponse> Handle(GetListingsQuery query)
     {
+        if (query.PageNumber < 1)
+            return Result<GetListingsResponse>.Validation("Page number must be at least 1.");
+
+        if (query.PageSize < 1 || query.PageSize > MaxPageSize)
+            return Result<GetListingsResponse>.Validation($"Page size must be between 1 and {MaxPageSize}.");
 
         var listings = _repository.GetAll(
             query.Category, 

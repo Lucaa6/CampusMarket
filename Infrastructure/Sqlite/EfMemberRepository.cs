@@ -1,4 +1,5 @@
-﻿using CampusMarket.Domain.Members;
+using CampusMarket.Domain.Common;
+using CampusMarket.Domain.Members;
 using Microsoft.EntityFrameworkCore;
 
 namespace CampusMarket.Infrastructure.Sqlite;
@@ -17,7 +18,7 @@ public sealed class EfMemberRepository : IMemberRepository
         }
 
         _db.Members.Add(member);
-        _db.SaveChanges();
+        SaveOrThrowDuplicateEmail(member);
         return true;
     }
 
@@ -54,7 +55,7 @@ public sealed class EfMemberRepository : IMemberRepository
 
         // New reservations and favorites added through private fields are discovered
         // by change detection and inserted; changed scalars become UPDATEs.
-        _db.SaveChanges();
+        SaveOrThrowDuplicateEmail(member);
         return true;
     }
 
@@ -69,5 +70,20 @@ public sealed class EfMemberRepository : IMemberRepository
         _db.Members.Remove(existing);
         _db.SaveChanges();
         return true;
+    }
+
+    // Two requests can both pass MemberDirectory's e-mail pre-check; the unique index on Email
+    // lets only one of them through, and the other one is reported exactly like the pre-check would.
+    private void SaveOrThrowDuplicateEmail(Member member)
+    {
+        try
+        {
+            _db.SaveChangesOrConflict();
+        }
+        catch (ConcurrencyConflictException ex) when (
+            ex.InnerException?.InnerException?.Message.Contains("Members.Email") == true)
+        {
+            throw new DuplicateEmailException(member.Email);
+        }
     }
 }

@@ -31,6 +31,9 @@ public sealed class InMemoryListingRepository : IListingRepository
         if (!string.IsNullOrWhiteSpace(searchTerm)) 
             query = query.Where(l => l.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
         
+        if (condition.HasValue)
+            query = query.Where(l => l.Condition == condition.Value);
+
         return query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
     }
 

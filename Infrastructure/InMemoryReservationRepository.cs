@@ -34,6 +34,11 @@ public sealed class InMemoryReservationRepository : IReservationRepository
             .ToList();
     }
 
+    public IReadOnlyList<Reservation> GetByStatus(ReservationStatus status)
+    {
+        return _reservations.Values.Where(r => r.Status == status).ToList();
+    }
+
     public bool Update(Reservation reservation)
     {
         if (!_reservations.ContainsKey(reservation.Id))

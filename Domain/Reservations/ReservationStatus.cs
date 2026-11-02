@@ -1,8 +1,9 @@
-﻿namespace CampusMarket.Domain.Reservations;
+namespace CampusMarket.Domain.Reservations;
 
 public enum ReservationStatus
 {
     Active,
     Cancelled,
-    Completed
+    Completed,
+    Expired
 }

@@ -1,3 +1,4 @@
+using CampusMarket.Domain.Common;
 using CampusMarket.Domain.Listings;
 using CampusMarket.Features.Shared;
 
@@ -24,8 +25,15 @@ public sealed class PublishListingHandler : ICommandHandler<PublishListingComman
             return Result<PublishListingResponse>.Validation(ex.Message);
         }
 
-        if (!_repository.Update(listing))
-            return Result<PublishListingResponse>.NotFound("Listing was deleted.");
+        try
+        {
+            if (!_repository.Update(listing))
+                return Result<PublishListingResponse>.NotFound("Listing was deleted.");
+        }
+        catch (ConcurrencyConflictException ex)
+        {
+            return Result<PublishListingResponse>.Conflict(ex.Message);
+        }
 
         return Result<PublishListingResponse>.Success(PublishListingResponse.From(listing));
     }

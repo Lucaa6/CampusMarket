@@ -1,8 +1,8 @@
+using CampusMarket.Domain.Common;
 using CampusMarket.Domain.Listings;
 using CampusMarket.Domain.Members;
 using CampusMarket.Domain.Reservations;
 using CampusMarket.Features.Shared;
-using Microsoft.EntityFrameworkCore;
 
 namespace CampusMarket.Features.Listings.ReserveListing;
 
@@ -35,32 +35,51 @@ public sealed class ReserveListingHandler : ICommandHandler<ReserveListingComman
         if (buyer is null)
             return Result<ReserveListingResponse>.NotFound("Buyer not found.");
 
-        Reservation reservation;
-        try
-        {
-            reservation = buyer.ReserveListing(listing, _timeProvider.GetUtcNow());
-        }
-        catch (ArgumentException ex)
-        {
-            return Result<ReserveListingResponse>.Validation(ex.Message);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Result<ReserveListingResponse>.Conflict(ex.Message);
-        }
+        var now = _timeProvider.GetUtcNow();
 
         try
         {
+            ReleaseOverdueReservations(listing, now);
+
+            Reservation reservation;
+            try
+            {
+                reservation = buyer.ReserveListing(listing, now);
+            }
+            catch (ArgumentException ex)
+            {
+                return Result<ReserveListingResponse>.Validation(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Result<ReserveListingResponse>.Conflict(ex.Message);
+            }
+
+            // Version is a concurrency token on Listing and the database allows a single active
+            // reservation per listing: the loser of a race gets ConcurrencyConflictException -> 409.
             _listingRepository.Update(listing);
             _memberRepository.Update(buyer);
             _reservationRepository.Add(reservation);
+
+            return Result<ReserveListingResponse>.Success(ReserveListingResponse.From(reservation));
         }
-        catch (DbUpdateConcurrencyException)
+        catch (ConcurrencyConflictException)
         {
             return Result<ReserveListingResponse>.Conflict("Another buyer reserved this listing concurrently.");
         }
+    }
 
-        return Result<ReserveListingResponse>.Success(ReserveListingResponse.From(reservation));
+    // A reservation whose 48h window passed must not keep the listing blocked until a background job runs.
+    private void ReleaseOverdueReservations(Listing listing, DateTimeOffset now)
+    {
+        if (listing.Status != ListingStatus.Reserved)
+            return;
+
+        var released = ReservationExpiry.ExpireOverdue(
+            listing, _reservationRepository.GetByListingId(listing.Id), now);
+
+        // Persisted on its own, before the new reservation is inserted.
+        if (released > 0)
+            _listingRepository.Update(listing);
     }
 }
-

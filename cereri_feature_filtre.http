@@ -1,9 +1,22 @@
-﻿### Creare Anunt 1 - Laptop (Good)
+### Creeaza intai un membru (ruta de mai jos salveaza id-ul in variabila sellerId)
+# @name createSeller
+POST http://localhost:5253/api/members
+Content-Type: application/json
+
+{
+  "firstName": "Sara",
+  "lastName": "Vlad",
+  "email": "sara@campus.ro"
+}
+
+@sellerId = {{createSeller.response.body.$.id}}
+
+### Creare Anunt 1 - Laptop (Good)
 POST http://localhost:5253/api/listings
 Content-Type: application/json
 
 {
-  "sellerId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "sellerId": "{{sellerId}}",
   "title": "MacBook Pro",
   "category": "Laptops",
   "condition": "New",
@@ -17,7 +30,7 @@ POST http://localhost:5253/api/listings
 Content-Type: application/json
 
 {
-  "sellerId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "sellerId": "{{sellerId}}",
   "title": "Calculus 101",
   "category": "Books",
   "condition": "Good",
@@ -36,3 +49,10 @@ GET http://localhost:5253/api/listings?condition=New
 
 ### Paginare - un singur element
 GET http://localhost:5253/api/listings?pageNumber=1&pageSize=1
+
+
+### Pagina invalida -> 400 ProblemDetails
+GET http://localhost:5253/api/listings?pageNumber=0
+
+### Anunt inexistent -> 404 ProblemDetails
+GET http://localhost:5253/api/listings/00000000-0000-0000-0000-000000000001

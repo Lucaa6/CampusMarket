@@ -9,7 +9,7 @@ public static class ConfirmSaleEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapPost("/{id:guid}/confirm-sale", Handle).WithName("ConfirmSale");
 
-    private static Results<Ok<ConfirmSaleResponse>, NotFound, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
+    private static Results<Ok<ConfirmSaleResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
         Guid id,
         ICommandHandler<ConfirmSaleCommand, Result<ConfirmSaleResponse>> handler)
     {
@@ -20,7 +20,7 @@ public static class ConfirmSaleEndpoint
 
         return result.Error!.Type switch
         {
-            ErrorType.NotFound => TypedResults.NotFound(),
+            ErrorType.NotFound => ProblemResults.NotFound(result.Error!.Message),
             ErrorType.Conflict => ProblemResults.Conflict(result.Error.Message),
             _ => ProblemResults.Invalid(result.Error.Message)
         };

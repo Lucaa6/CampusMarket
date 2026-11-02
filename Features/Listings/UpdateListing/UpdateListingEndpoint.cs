@@ -9,7 +9,7 @@ public static class UpdateListingEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapPut("/{id:guid}", Handle).WithName("UpdateListing");
 
-    private static Results<Ok<UpdateListingResponse>, NotFound, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
+    private static Results<Ok<UpdateListingResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
         Guid id,
         UpdateListingRequest request,
         ICommandHandler<UpdateListingCommand, Result<UpdateListingResponse>> handler)
@@ -30,7 +30,7 @@ public static class UpdateListingEndpoint
 
         return result.Error!.Type switch
         {
-            ErrorType.NotFound => TypedResults.NotFound(),
+            ErrorType.NotFound => ProblemResults.NotFound(result.Error!.Message),
             ErrorType.Validation => ProblemResults.Invalid(result.Error.Message),
             ErrorType.Conflict => ProblemResults.Conflict(result.Error.Message),
             _ => ProblemResults.Invalid(result.Error.Message)

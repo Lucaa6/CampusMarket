@@ -1,4 +1,4 @@
-﻿using CampusMarket.Domain.Listings;
+using CampusMarket.Domain.Listings;
 using Microsoft.EntityFrameworkCore;
 
 namespace CampusMarket.Infrastructure.Sqlite;
@@ -17,7 +17,7 @@ public sealed class EfListingRepository : IListingRepository
         }
 
         _db.Listings.Add(listing);
-        _db.SaveChanges();
+        _db.SaveChangesOrConflict();
         return true;
     }
 
@@ -30,10 +30,14 @@ public sealed class EfListingRepository : IListingRepository
 
     public IReadOnlyList<Listing> GetAll(string? category = null, ListingStatus? status = null, string? searchTerm = null,ListingCondition? condition = null, int pageNumber = 1, int pageSize = 10)
     {
-        var query = _db.Listings.Include(l => l.FavoritedBy).AsQueryable();
+        // The list view does not show favorites, so they are not loaded here.
+        var query = _db.Listings.AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(category))
-            query = query.Where(l => l.Category == category);
+        {
+            var normalized = category.Trim().ToLower();
+            query = query.Where(l => l.Category.ToLower() == normalized);
+        }
 
         if (status.HasValue)
             query = query.Where(l => l.Status == status.Value);
@@ -46,7 +50,10 @@ public sealed class EfListingRepository : IListingRepository
             query = query.Where(l => l.Condition == condition.Value);
         }
 
+        // Skip/Take without an ORDER BY returns arbitrary pages; Id makes the order total.
         return query
+            .OrderBy(l => l.Title)
+            .ThenBy(l => l.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToList();
@@ -67,7 +74,7 @@ public sealed class EfListingRepository : IListingRepository
 
         // The instance is tracked: SaveChanges persists the changes made through the
         // domain methods, including related aggregates tracked in the same scope.
-        _db.SaveChanges();
+        _db.SaveChangesOrConflict();
         return true;
     }
 
@@ -80,7 +87,7 @@ public sealed class EfListingRepository : IListingRepository
         }
 
         _db.Listings.Remove(existing);
-        _db.SaveChanges();
+        _db.SaveChangesOrConflict();
         return true;
     }
 }

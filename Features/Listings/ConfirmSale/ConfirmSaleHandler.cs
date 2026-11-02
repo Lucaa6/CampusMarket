@@ -1,3 +1,4 @@
+using CampusMarket.Domain.Common;
 using CampusMarket.Domain.Listings;
 using CampusMarket.Domain.Reservations;
 using CampusMarket.Features.Shared;
@@ -45,8 +46,19 @@ public sealed class ConfirmSaleHandler : ICommandHandler<ConfirmSaleCommand, Res
         {
             return Result<ConfirmSaleResponse>.Conflict(ex.Message);
         }
+        catch (ConcurrencyConflictException ex)
+        {
+            return Result<ConfirmSaleResponse>.Conflict(ex.Message);
+        }
 
-        _listingRepository.Update(listing);
+        try
+        {
+            _listingRepository.Update(listing);
+        }
+        catch (ConcurrencyConflictException ex)
+        {
+            return Result<ConfirmSaleResponse>.Conflict(ex.Message);
+        }
 
         return Result<ConfirmSaleResponse>.Success(ConfirmSaleResponse.From(listing));
     }

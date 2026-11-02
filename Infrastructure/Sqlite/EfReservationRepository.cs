@@ -15,7 +15,7 @@ public sealed class EfReservationRepository : IReservationRepository
             return false;
 
         _db.Reservations.Add(reservation);
-        _db.SaveChanges();
+        _db.SaveChangesOrConflict();
         return true;
     }
 
@@ -26,8 +26,10 @@ public sealed class EfReservationRepository : IReservationRepository
 
     public IReadOnlyList<Reservation> GetByBuyerId(Guid buyerId)
     {
+        // The SQLite provider cannot ORDER BY a DateTimeOffset column, so sort after loading.
         return _db.Reservations
             .Where(r => r.BuyerId == buyerId)
+            .ToList()
             .OrderByDescending(r => r.CreatedAt)
             .ToList();
     }
@@ -36,7 +38,15 @@ public sealed class EfReservationRepository : IReservationRepository
     {
         return _db.Reservations
             .Where(r => r.ListingId == listingId)
+            .ToList()
             .OrderByDescending(r => r.CreatedAt)
+            .ToList();
+    }
+
+    public IReadOnlyList<Reservation> GetByStatus(ReservationStatus status)
+    {
+        return _db.Reservations
+            .Where(r => r.Status == status)
             .ToList();
     }
 
@@ -50,7 +60,7 @@ public sealed class EfReservationRepository : IReservationRepository
             _db.Reservations.Update(reservation);
         }
 
-        _db.SaveChanges();
+        _db.SaveChangesOrConflict();
         return true;
     }
 
@@ -61,7 +71,7 @@ public sealed class EfReservationRepository : IReservationRepository
             return false;
 
         _db.Reservations.Remove(existing);
-        _db.SaveChanges();
+        _db.SaveChangesOrConflict();
         return true;
     }
 }

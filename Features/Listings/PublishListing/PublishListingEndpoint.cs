@@ -9,7 +9,7 @@ public static class PublishListingEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapPost("/{id:guid}/publish", Handle).WithName("PublishListing");
 
-    private static Results<Ok<PublishListingResponse>, NotFound, BadRequest<ProblemDetails>> Handle(
+    private static Results<Ok<PublishListingResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>> Handle(
         Guid id,
         ICommandHandler<PublishListingCommand, Result<PublishListingResponse>> handler)
     {
@@ -20,7 +20,7 @@ public static class PublishListingEndpoint
 
         return result.Error!.Type switch
         {
-            ErrorType.NotFound => TypedResults.NotFound(),
+            ErrorType.NotFound => ProblemResults.NotFound(result.Error!.Message),
             _ => ProblemResults.Invalid(result.Error.Message)
         };
     }

@@ -78,8 +78,15 @@ We implemented real rules, not just a simple database saver.
 <br>
 
 **Time Rules**
-* Reservations expire after exactly 48 hours. 
-* We use a tool called `TimeProvider` to check the time, which makes it much easier to write tests for our code without relying on the system clock.
+* Reservations expire after exactly 48 hours.
+* We use a tool called `TimeProvider` to check the time (reservations, new listings and new members), which makes it much easier to write tests for our code without relying on the system clock.
+* An expired reservation does not keep the listing blocked: a background worker (`ReservationExpiryWorker`, every `ReservationExpiry:IntervalSeconds`, default 60) marks it `Expired` and the listing becomes `Active` again. `ReserveListing` also releases an overdue reservation on the spot, so a buyer never has to wait for the next tick.
+
+**Defence in depth for the hard rule**
+* `Version` is an EF concurrency token on `Listing` (first line of defence).
+* A partial unique index on `Reservations(ListingId) WHERE Status = 'Active'` guarantees a single active reservation per listing even if the version check were bypassed.
+* Repositories translate both failures into `ConcurrencyConflictException`; every handler maps it to **409 Conflict**.
+* `Members.Email` has a unique index; a race on e-mail registration ends in the same 409 as the normal duplicate check.
 
 ---
 
@@ -113,19 +120,19 @@ We divided our code into small, isolated features (slices). Each slice handles e
 | Method | Endpoint | Description | Errors we handle |
 | :--- | :--- | :--- | :--- |
 | **POST** | `/api/members` | Register a new member | 400: Invalid data.<br>409: Email already used. |
-| **POST** | `/api/listings` | Create a draft listing | 400: Bad category or negative price. |
-| **PUT** | `/api/listings/{id}/publish` | Move listing to Active | 404: Item not found. |
-| **GET** | `/api/listings` | Search active listings | None (returns empty list if nothing found). |
+| **POST** | `/api/listings` | Create a draft listing | 400: Bad category, negative price or unknown seller. |
+| **POST** | `/api/listings/{id}/publish` | Move listing to Active | 404: Item not found.<br>409: Modified concurrently. |
+| **GET** | `/api/listings` | Search listings (filters + stable paging, page size 1-100) | 400: Invalid page number / size. |
 | **GET** | `/api/listings/{id}` | Get specific listing | 404: Item not found. |
 | **POST** | `/api/listings/{id}/reserve` | Reserve a listing | **409**: Concurrency conflict.<br>**400**: Too many reservations or already sold. |
 | **POST** | `/api/reservations/{id}/cancel` | Cancel reservation | 400: Reservation already expired. |
 | **POST** | `/api/listings/{id}/confirm-sale` | Mark listing as Sold | 400: Item is not reserved. |
 | **GET** | `/api/members/{id}/reservations`| View my reservations| 404: Member not found. |
-| **POST** | `/api/listings/price-suggestion`| Get AI suggested price | 503: AI Model is down. |
+| **POST** | `/api/listings/price-suggestion`| Get AI suggested price | *Planned (sprint 5-6), not implemented yet.* |
 
 ---
 
-## 9. AI Module (Price Suggestion)
+## 9. AI Module (Price Suggestion) - planned, not implemented yet
 
 We built an AI feature using ML.NET (FastTree model) to suggest prices for sellers.
 
@@ -170,6 +177,12 @@ The work is split into 6 sprints, each taking 2 weeks.
 | GET | `/api/members?email=` | `GetMembers` | 200 | – |
 | PUT | `/api/members/{id}` | `UpdateMember` | 200 | 400, 404, 409 (email taken) |
 | DELETE | `/api/members/{id}` | `DeleteMember` | 204 | 404 |
+
+All 4xx responses use the same `ProblemDetails` body (`status`, `title`, `detail`), including 404.
+
+OpenAPI: in the `Development` environment the API description is served at `/openapi/v1.json`.
+
+Existing local database? `EnsureCreated` does not alter existing tables: delete `campusmarket.db` once so the new unique indexes are created.
 
 Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) and `InvalidOperationException` for a rule broken by the current state (→ 409). A missing item is `null` / `false` from the repository (→ 404). The endpoints only depend on `IListingRepository`, `IMemberRepository` and the domain service `MemberDirectory` (unique email), never on the in-memory classes.
 

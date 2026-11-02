@@ -34,6 +34,10 @@ public sealed class Reservation
     public bool IsActive(DateTimeOffset currentTime) =>
         Status == ReservationStatus.Active && currentTime < ExpiresAt;
 
+    /// <summary>Active in status but past its 48h window: nobody has released it yet.</summary>
+    public bool IsOverdue(DateTimeOffset currentTime) =>
+        Status == ReservationStatus.Active && currentTime >= ExpiresAt;
+
     public void Cancel(Listing listing, DateTimeOffset currentTime)
     {
         ArgumentNullException.ThrowIfNull(listing);
@@ -60,5 +64,28 @@ public sealed class Reservation
 
         Status = ReservationStatus.Completed;
         listing.ConfirmSale();
+    }
+
+    /// <summary>
+    /// Closes an overdue reservation and, if the listing is still held by it, makes the listing Active again.
+    /// </summary>
+    public void Expire(Listing listing, DateTimeOffset currentTime)
+    {
+        ArgumentNullException.ThrowIfNull(listing);
+
+        if (listing.Id != ListingId)
+            throw new ArgumentException("Listing does not match reservation.");
+
+        if (Status != ReservationStatus.Active)
+            throw new InvalidOperationException("Only active reservations can expire.");
+
+        if (currentTime < ExpiresAt)
+            throw new InvalidOperationException("Reservation has not expired yet.");
+
+        Status = ReservationStatus.Expired;
+
+        // The seller may already have confirmed the sale after the window closed; then there is nothing to release.
+        if (listing.Status == ListingStatus.Reserved)
+            listing.ReleaseReservation();
     }
 }

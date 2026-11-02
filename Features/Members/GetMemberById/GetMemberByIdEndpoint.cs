@@ -1,5 +1,6 @@
 using CampusMarket.Features.Shared;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 
 namespace CampusMarket.Features.Members.GetMemberById;
 
@@ -8,7 +9,7 @@ public static class GetMemberByIdEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/{id:guid}", Handle).WithName("GetMemberById");
 
-    private static Results<Ok<GetMemberByIdResponse>, NotFound> Handle(
+    private static Results<Ok<GetMemberByIdResponse>, NotFound<ProblemDetails>> Handle(
         Guid id,
         IQueryHandler<GetMemberByIdQuery, Result<GetMemberByIdResponse>> handler)
     {
@@ -16,6 +17,6 @@ public static class GetMemberByIdEndpoint
 
         return result.IsSuccess
             ? TypedResults.Ok(result.Value!)
-            : TypedResults.NotFound();
+            : ProblemResults.NotFound(result.Error!.Message);
     }
 }

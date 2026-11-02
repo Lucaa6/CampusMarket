@@ -1,5 +1,6 @@
 using CampusMarket.Features.Shared;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 
 namespace CampusMarket.Features.Members.DeleteMember;
 
@@ -8,7 +9,7 @@ public static class DeleteMemberEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapDelete("/{id:guid}", Handle).WithName("DeleteMember");
 
-    private static Results<NoContent, NotFound> Handle(
+    private static Results<NoContent, NotFound<ProblemDetails>> Handle(
         Guid id,
         ICommandHandler<DeleteMemberCommand, Result> handler)
     {
@@ -16,6 +17,6 @@ public static class DeleteMemberEndpoint
 
         return result.IsSuccess
             ? TypedResults.NoContent()
-            : TypedResults.NotFound();
+            : ProblemResults.NotFound(result.Error!.Message);
     }
 }

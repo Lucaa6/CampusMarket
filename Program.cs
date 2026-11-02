@@ -6,6 +6,7 @@ using CampusMarket.Features.Listings;
 using CampusMarket.Features.Members;
 using CampusMarket.Features.Reservations;
 using CampusMarket.Features.Shared;
+using CampusMarket.Infrastructure;
 using CampusMarket.Infrastructure.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,12 +26,21 @@ builder.Services.AddScoped<IMemberRepository, EfMemberRepository>();
 builder.Services.AddScoped<IReservationRepository, EfReservationRepository>();
 builder.Services.AddScoped<MemberDirectory>();
 builder.Services.AddCqrsHandlers();
+builder.Services.AddHostedService<ReservationExpiryWorker>();
+
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
     scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();
+}
+
+if (app.Environment.IsDevelopment())
+{
+    // JSON description of every endpoint: /openapi/v1.json
+    app.MapOpenApi();
 }
 
 app.MapGet("/", () => "CampusMarket API");

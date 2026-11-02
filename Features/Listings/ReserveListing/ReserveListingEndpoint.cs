@@ -9,7 +9,7 @@ public static class ReserveListingEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapPost("/{id:guid}/reserve", Handle).WithName("ReserveListing");
 
-    private static Results<Ok<ReserveListingResponse>, NotFound, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
+    private static Results<Ok<ReserveListingResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
         Guid id,
         ReserveListingRequest request,
         ICommandHandler<ReserveListingCommand, Result<ReserveListingResponse>> handler)
@@ -21,7 +21,7 @@ public static class ReserveListingEndpoint
 
         return result.Error!.Type switch
         {
-            ErrorType.NotFound => TypedResults.NotFound(),
+            ErrorType.NotFound => ProblemResults.NotFound(result.Error!.Message),
             ErrorType.Conflict => ProblemResults.Conflict(result.Error.Message),
             _ => ProblemResults.Invalid(result.Error.Message)
         };
