@@ -28,6 +28,7 @@ public sealed class EfReservationRepository : IReservationRepository
     {
         return _db.Reservations
             .Where(r => r.BuyerId == buyerId)
+            .ToList()
             .OrderByDescending(r => r.CreatedAt)
             .ToList();
     }
@@ -36,6 +37,7 @@ public sealed class EfReservationRepository : IReservationRepository
     {
         return _db.Reservations
             .Where(r => r.ListingId == listingId)
+            .ToList()
             .OrderByDescending(r => r.CreatedAt)
             .ToList();
     }
@@ -65,4 +67,3 @@ public sealed class EfReservationRepository : IReservationRepository
         return true;
     }
 }
-
