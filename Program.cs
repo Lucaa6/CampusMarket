@@ -20,6 +20,9 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
 
+// Adăugat pentru Health Check (monitorizarea stării aplicației)
+builder.Services.AddHealthChecks();
+
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IListingRepository, EfListingRepository>();
 builder.Services.AddScoped<IMemberRepository, EfMemberRepository>();
@@ -44,6 +47,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapGet("/", () => "CampusMarket API");
+
+// Endpoint-ul de Health Check adăugat simbolic pentru producție
+app.MapHealthChecks("/health");
 
 app.MapListingsEndpoints();
 app.MapMembersEndpoints();

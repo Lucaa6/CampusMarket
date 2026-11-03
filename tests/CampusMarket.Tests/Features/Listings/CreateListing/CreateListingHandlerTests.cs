@@ -1,22 +1,37 @@
+using System;
 using CampusMarket.Domain.Listings;
+using CampusMarket.Domain.Members;
 using CampusMarket.Features.Listings.CreateListing;
 using CampusMarket.Features.Shared;
 using CampusMarket.Tests.Fakes;
+using FluentAssertions;
+using Xunit;
 
 namespace CampusMarket.Tests.Features.Listings.CreateListing;
 
 public sealed class CreateListingHandlerTests
 {
     private readonly FakeListingRepository _repository = new();
+    private readonly FakeMemberRepository _memberRepository = new();
     private readonly CreateListingHandler _handler;
+    private readonly Guid _validSellerId;
 
     public CreateListingHandlerTests()
     {
-        _handler = new CreateListingHandler(_repository);
+        // 1. Creăm un vânzător valid și îl adăugăm în "baza de date" din memorie
+        var validSeller = new Member("Ion", "Popescu", "ion@campus.ro", null);
+        _validSellerId = validSeller.Id;
+        
+        // Adăugăm vânzătorul în repo-ul fake ca handler-ul să îl poată găsi
+        _memberRepository.Add(validSeller); 
+
+        // 2. Instanțiem handler-ul cu toate dependințele
+        _handler = new CreateListingHandler(_repository, _memberRepository, TimeProvider.System);
     }
 
-    private static CreateListingCommand ValidCommand() =>
-        new(Guid.NewGuid(), "Calculus", "Books", ListingCondition.Good, 12, 50m, "RON");
+    // Nu mai este static, pentru că folosește _validSellerId al clasei instanțiate
+    private CreateListingCommand ValidCommand() =>
+        new(_validSellerId, "Calculus", "Books", ListingCondition.Good, 12, 50m, "RON");
 
     [Fact]
     public void Given_ValidCommand_When_Handling_Then_ReturnsDraftListing()

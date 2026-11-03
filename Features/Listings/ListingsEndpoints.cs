@@ -6,6 +6,7 @@ using CampusMarket.Features.Listings.GetListings;
 using CampusMarket.Features.Listings.PublishListing;
 using CampusMarket.Features.Listings.ReserveListing;
 using CampusMarket.Features.Listings.UpdateListing;
+using CampusMarket.Features.Listings.SuggestedPrice;
 
 namespace CampusMarket.Features.Listings;
 
@@ -23,7 +24,8 @@ public static class ListingsEndpoints
         DeleteListingEndpoint.Map(group);
         ReserveListingEndpoint.Map(group);
         ConfirmSaleEndpoint.Map(group);
-
+    
+        SuggestedPriceEndpoint.Map(group);
         return app;
     }
 }

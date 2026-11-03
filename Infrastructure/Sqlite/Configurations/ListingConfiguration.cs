@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CampusMarket.Domain.Listings;
+using CampusMarket.Domain.Members; // Am adăugat acest using pentru a recunoaște clasa Member
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
@@ -31,5 +32,13 @@ public sealed class ListingConfiguration : IEntityTypeConfiguration<Listing>
 
         entity.HasIndex(l => l.Status);
         entity.HasIndex(l => l.Category);
+
+        // --- SOLUȚIA PENTRU BACKLOG (Opțiunea A din review) ---
+        // Se aplică constrângerea de integritate referențială pentru SellerId
+        // Restrict previne ștergerea unui membru dacă acesta are anunțuri active.
+        entity.HasOne<Member>()
+              .WithMany()
+              .HasForeignKey(l => l.SellerId)
+              .OnDelete(DeleteBehavior.Restrict);
     }
 }
