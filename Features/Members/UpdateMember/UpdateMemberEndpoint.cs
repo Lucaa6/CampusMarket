@@ -7,7 +7,7 @@ namespace CampusMarket.Features.Members.UpdateMember;
 public static class UpdateMemberEndpoint
 {
     public static void Map(RouteGroupBuilder group) =>
-        group.MapPut("/{id:guid}", Handle).WithName("UpdateMember");
+        group.MapPut("/{id:guid}", Handle).WithName("UpdateMember").RequireAuthorization();
 
     private static Results<Ok<UpdateMemberResponse>, NotFound, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
         Guid id,

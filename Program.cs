@@ -9,6 +9,9 @@ using CampusMarket.Features.Shared;
 using CampusMarket.Infrastructure;
 using CampusMarket.Infrastructure.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +34,23 @@ builder.Services.AddScoped<MemberDirectory>();
 builder.Services.AddCqrsHandlers();
 builder.Services.AddHostedService<ReservationExpiryWorker>();
 
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Secret"]!))
+        };
+    });
+
+builder.Services.AddAuthorization();
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -47,6 +67,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapGet("/", () => "CampusMarket API");
+
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 // Endpoint-ul de Health Check adăugat simbolic pentru producție
 app.MapHealthChecks("/health");

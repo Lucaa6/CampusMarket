@@ -7,7 +7,7 @@ namespace CampusMarket.Features.Listings.PublishListing;
 public static class PublishListingEndpoint
 {
     public static void Map(RouteGroupBuilder group) =>
-        group.MapPost("/{id:guid}/publish", Handle).WithName("PublishListing");
+        group.MapPost("/{id:guid}/publish", Handle).WithName("PublishListing").RequireAuthorization();
 
     private static Results<Ok<PublishListingResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>> Handle(
         Guid id,

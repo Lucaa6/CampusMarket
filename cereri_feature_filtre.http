@@ -1,58 +1,141 @@
-### Creeaza intai un membru (ruta de mai jos salveaza id-ul in variabila sellerId)
-# @name createSeller
-POST http://localhost:5253/api/members
+@hostname = localhost
+@port = 5253
+@baseUrl = http://{{hostname}}:{{port}}/api/v1
+
+### ==========================================
+### 1. CREARE CONTURI NOI
+### ==========================================
+
+### Creează Vânzătorul
+POST {{baseUrl}}/members
 Content-Type: application/json
 
 {
-  "firstName": "Sara",
-  "lastName": "Vlad",
-  "email": "sara@campus.ro"
+  "firstName": "Elena",
+  "lastName": "Popescu",
+  "email": "elena.popescu@campus.ro",
+  "password": "ParolaElena123!"
 }
+> {%
+    client.global.set("newSellerId", response.body.id);
+%}
 
-@sellerId = {{createSeller.response.body.$.id}}
 
-### Creare Anunt 1 - Laptop (Good)
-POST http://localhost:5253/api/listings
+### Creează Cumpărătorul
+POST {{baseUrl}}/members
 Content-Type: application/json
 
 {
-  "sellerId": "{{sellerId}}",
-  "title": "MacBook Pro",
-  "category": "Laptops",
+  "firstName": "Andrei",
+  "lastName": "Radu",
+  "email": "andrei.radu@campus.ro",
+  "password": "ParolaAndrei123!"
+}
+> {%
+    client.global.set("newBuyerId", response.body.id);
+%}
+
+
+### ==========================================
+### 2. TESTARE SECURITATE 
+### ==========================================
+
+### [EȘEC AȘTEPTAT] Încercare creare anunț FĂRĂ să fiu logat -> Trebuie să dea 401 Unauthorized
+POST {{baseUrl}}/listings
+Content-Type: application/json
+
+{
+  "sellerId": "{{newSellerId}}",
+  "title": "Monitor Dell 4K",
+  "category": "Electronics",
   "condition": "New",
-  "ageInMonths": 10,
-  "price": 5000,
+  "ageInMonths": 2,
+  "price": 1200,
   "currency": "RON"
 }
 
-### Creare Anunt 2 - Carte (New)
-POST http://localhost:5253/api/listings
+
+### ==========================================
+### 3. AUTENTIFICARE (Obținere Token JWT)
+### ==========================================
+
+### Login Vânzător -> Obținem și salvăm token-ul automat
+# @name loginSeller
+POST {{baseUrl}}/members/login
 Content-Type: application/json
 
 {
-  "sellerId": "{{sellerId}}",
-  "title": "Calculus 101",
-  "category": "Books",
-  "condition": "Good",
-  "ageInMonths": 0,
-  "price": 50,
+  "email": "elena.popescu@campus.ro",
+  "password": "ParolaElena123!"
+}
+> {%
+    client.global.set("sellerToken", response.body.token);
+%}
+
+
+### Login Cumpărător -> Obținem token pentru rezervare
+# @name loginBuyer
+POST {{baseUrl}}/members/login
+Content-Type: application/json
+
+{
+  "email": "andrei.radu@campus.ro",
+  "password": "ParolaAndrei123!"
+}
+> {%
+    client.global.set("buyerToken", response.body.token);
+%}
+
+
+### ==========================================
+### 4. ACȚIUNI SECURIZATE (Succes cu Token)
+### ==========================================
+
+### [SUCCES] Creare Anunt 1 - Monitor (Folosind token-ul Vânzătorului)
+POST {{baseUrl}}/listings
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+{
+  "sellerId": "{{newSellerId}}",
+  "title": "Monitor Dell 4K",
+  "category": "Electronics",
+  "condition": "New",
+  "ageInMonths": 2,
+  "price": 1200,
   "currency": "RON"
 }
-### Extrage absolut tot
-GET http://localhost:5253/api/listings
-
-### Filtrare - dupa categorie
-GET http://localhost:5253/api/listings?category=Laptops
-
-### Filtrare - dupa conditie
-GET http://localhost:5253/api/listings?condition=New
-
-### Paginare - un singur element
-GET http://localhost:5253/api/listings?pageNumber=1&pageSize=1
+> {%
+    client.global.set("monitorId", response.body.id);
+%}
 
 
-### Pagina invalida -> 400 ProblemDetails
-GET http://localhost:5253/api/listings?pageNumber=0
+### [SUCCES] Vânzătorul publică anunțul
+POST {{baseUrl}}/listings/{{monitorId}}/publish
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
 
-### Anunt inexistent -> 404 ProblemDetails
-GET http://localhost:5253/api/listings/00000000-0000-0000-0000-000000000001
+
+### [SUCCES] Cumpărătorul rezervă Monitorul (Folosind token-ul Cumpărătorului)
+POST {{baseUrl}}/listings/{{monitorId}}/reserve
+Content-Type: application/json
+Authorization: Bearer {{buyerToken}}
+
+{
+  "BuyerId": "{{newBuyerId}}"
+}
+
+
+### ==========================================
+### 5. RUTE PUBLICE SAU DE CITIRE
+### ==========================================
+
+### Listare toți membrii 
+GET {{baseUrl}}/members
+
+### Listare anunțuri 
+GET {{baseUrl}}/listings
+
+### [SUCCES] Cumpărătorul își verifică rezervările (Securizat)
+GET {{baseUrl}}/members/{{newBuyerId}}/reservations
+Authorization: Bearer {{buyerToken}}

@@ -4,10 +4,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CampusMarket.Features.Members.GetMyReservations;
 
-public static class GetMyReservationsEndpoint
+public static class MyReservationsEndpoint
 {
     public static void Map(RouteGroupBuilder group) =>
-        group.MapGet("/{id:guid}/reservations", Handle).WithName("GetMyReservations");
+        group.MapGet("/{id:guid}/reservations", Handle).WithName("GetMyReservations").RequireAuthorization();
 
     private static Results<Ok<GetMyReservationsResponse>, NotFound<ProblemDetails>> Handle(
         Guid id,

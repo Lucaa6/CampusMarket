@@ -10,16 +10,16 @@ using CampusMarket.Features.Listings.SuggestedPrice;
 
 namespace CampusMarket.Features.Listings;
 
-public static class ListingsEndpoints
+public static class ListingsRouter
 {
     public static IEndpointRouteBuilder MapListingsEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/listings").WithTags("Listings");
+        var group = app.MapGroup("/api/v1/listings").WithTags("Listings");
 
         CreateListingEndpoint.Map(group);
         PublishListingEndpoint.Map(group);
-        GetListingByIdEndpoint.Map(group);
-        GetListingsEndpoint.Map(group);
+        ListingByIdEndpoint.Map(group);
+        ListingsEndpoint.Map(group);
         UpdateListingEndpoint.Map(group);
         DeleteListingEndpoint.Map(group);
         ReserveListingEndpoint.Map(group);

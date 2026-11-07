@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CampusMarket.Features.Listings.GetListingById;
 
-public static class GetListingByIdEndpoint
+public static class ListingByIdEndpoint
 {
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/{id:guid}", Handle).WithName("GetListingById");

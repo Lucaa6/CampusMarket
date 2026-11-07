@@ -16,7 +16,8 @@ public sealed class CreateMemberHandler : ICommandHandler<CreateMemberCommand, R
     {
         try
         {
-            var member = _directory.Register(command.FirstName, command.LastName, command.Email);
+            string passwordHash = BCrypt.Net.BCrypt.HashPassword(command.Password);
+            var member = _directory.Register(command.FirstName, command.LastName, command.Email,passwordHash);
             return Result<CreateMemberResponse>.Success(CreateMemberResponse.From(member));
         }
         catch (ArgumentException ex)

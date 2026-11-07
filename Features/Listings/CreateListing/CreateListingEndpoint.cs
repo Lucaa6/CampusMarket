@@ -7,7 +7,7 @@ namespace CampusMarket.Features.Listings.CreateListing;
 public static class CreateListingEndpoint
 {
     public static void Map(RouteGroupBuilder group) =>
-        group.MapPost("/", Handle).WithName("CreateListing");
+        group.MapPost("/", Handle).WithName("CreateListing").RequireAuthorization();
     
     private static Results<Created<CreateListingResponse>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
         [FromBody] CreateListingRequest request, 

@@ -14,12 +14,13 @@ public sealed class Member
     public string FirstName { get; private set; }
     public string LastName { get; private set; }
     public string Email { get; private set; }
+    public string PasswordHash { get; private set; } = string.Empty;
     public DateTimeOffset RegisteredAt { get; private set; }
 
     public IReadOnlyList<Reservation> Reservations => _reservations.AsReadOnly();
     public IReadOnlyList<FavoriteListing> FavoriteListings => _favoriteListings.AsReadOnly();
 
-    public Member(string firstName, string lastName, string email, DateTimeOffset? registeredAt = null)
+    public Member(string firstName, string lastName, string email,string passwordHash = "", DateTimeOffset? registeredAt = null)
     {
         ValidateProfile(firstName, lastName, email);
 
@@ -27,6 +28,7 @@ public sealed class Member
         FirstName = firstName.Trim();
         LastName = lastName.Trim();
         Email = email.Trim().ToLowerInvariant();
+        PasswordHash = passwordHash;
         RegisteredAt = registeredAt ?? DateTimeOffset.UtcNow;
     }
 

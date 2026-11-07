@@ -7,7 +7,7 @@ namespace CampusMarket.Features.Listings.ReserveListing;
 public static class ReserveListingEndpoint
 {
     public static void Map(RouteGroupBuilder group) =>
-        group.MapPost("/{id:guid}/reserve", Handle).WithName("ReserveListing");
+        group.MapPost("/{id:guid}/reserve", Handle).WithName("ReserveListing").RequireAuthorization();
 
     private static Results<Ok<ReserveListingResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
         Guid id,

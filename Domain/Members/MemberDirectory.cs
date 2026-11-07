@@ -14,16 +14,16 @@ public sealed class MemberDirectory
     // The e-mail pre-check gives a friendly error in the common case. It cannot be the only guard
     // (two requests can pass it together), so the database has a unique index on Email and the
     // repository turns that violation into DuplicateEmailException as well.
-    public Member Register(string firstName, string lastName, string email)
+    public Member Register(string firstName, string lastName, string email , string passwordHash)
     {
-        var member = new Member(firstName, lastName, email, _clock.GetUtcNow());
+        var member = new Member(firstName, lastName, email, passwordHash,_clock.GetUtcNow());
 
         if (IsEmailTaken(member.Email, exceptMemberId: null))
             throw new DuplicateEmailException(member.Email);
 
         if (!_members.Add(member))
             throw new InvalidOperationException("A member with this Id already exists.");
-
+       
         return member;
     }
 

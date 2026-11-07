@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CampusMarket.Features.Members.GetMemberById;
 
-public static class GetMemberByIdEndpoint
+public static class MemberByIdEndpoint
 {
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/{id:guid}", Handle).WithName("GetMemberById");

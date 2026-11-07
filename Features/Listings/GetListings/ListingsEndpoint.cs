@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CampusMarket.Features.Listings.GetListings;
 
-public static class GetListingsEndpoint
+public static class ListingsEndpoint
 {
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/", Handle).WithName("GetListings");

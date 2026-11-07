@@ -13,11 +13,11 @@ public static class CreateMemberEndpoint
         CreateMemberRequest request,
         ICommandHandler<CreateMemberCommand, Result<CreateMemberResponse>> handler)
     {
-        var command = new CreateMemberCommand(request.FirstName, request.LastName, request.Email);
+        var command = new CreateMemberCommand(request.FirstName, request.LastName, request.Email, request.Password);
         var result = handler.Handle(command);
 
         if (result.IsSuccess)
-            return TypedResults.Created($"/api/members/{result.Value!.Id}", result.Value);
+            return TypedResults.Created($"/api/v1/members/{result.Value!.Id}", result.Value);
 
         return result.Error!.Type switch
         {

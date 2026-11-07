@@ -7,7 +7,7 @@ namespace CampusMarket.Features.Members.DeleteMember;
 public static class DeleteMemberEndpoint
 {
     public static void Map(RouteGroupBuilder group) =>
-        group.MapDelete("/{id:guid}", Handle).WithName("DeleteMember");
+        group.MapDelete("/{id:guid}", Handle).WithName("DeleteMember").RequireAuthorization();
 
     private static Results<NoContent, NotFound<ProblemDetails>> Handle(
         Guid id,
