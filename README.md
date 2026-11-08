@@ -195,3 +195,57 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
 3. Install the report tool once: `dotnet tool install --global dotnet-reportgenerator-globaltool`
 4. Build the report: `reportgenerator -reports:"tests/TestResults/**/coverage.cobertura.xml" -targetdir:coverage-report -reporttypes:"Html;TextSummary;MarkdownSummaryGithub"`
 5. Open `coverage-report/index.html` (target: 100% of `Domain` and handlers; exclusions are listed in `COVERAGE.md`).
+
+
+
+
+## Sprint Plan & Task Assignments week 7
+
+### 1. Covalciuc Luca (Auth, Users & API Architecture)
+
+* **\[Feature\] Auth System:** Implementare sistem complet de autentificare (Login + Register User) și legarea utilizatorilor de anunțuri.
+
+* **\[Feature\] API Versioning:** Implementare versionare API (ex: `/api/v1/listings`) conform cerințelor arhitecturale.
+
+* **\[Refactoring\] RESTful API Design:** Restructurarea endpoint-urilor. Redenumirea controllerelor/endpoint-urilor (eliminarea prefixelor `Get` din rute, ex: `GetListingsEndpoint` devine parte din `ListingsEndpoints`), lăsând verbele HTTP să dicteze acțiunea.
+
+### 2. Alex Cocut (AI Module, ML.NET Integration & Analytics)
+
+* **\[Data Pipeline\]** Generarea setului de date sintetic (CSV marcat ca `synthetic`) și dezvoltarea unui tool separat (Console App) pentru antrenarea algoritmului FastTree, rezultând fișierul `price-model.zip`.
+
+* **\[CQRS & API\]** Implementarea `SuggestPriceQuery`, `SuggestPriceHandler` și endpoint-ul `POST /api/v1/listings/price-suggestion` care returnează prețul sugerat și marja de eroare (± RMSE).
+
+* **\[Performance\]** Configurarea serviciului ML.NET în `Program.cs` utilizând `PredictionEnginePool` (Singleton) pentru a preveni blocajele de memorie la fiecare request.
+
+* **\[Evaluation\]** Implementarea comparației cu "Trivial Baseline": un serviciu care calculează prețul mediu per categorie din baza de date pentru a demonstra eficiența modelului ML comparativ cu o medie matematică simplă.
+
+### 3. Andrei Miron (Core Business Rules & Concurrency)
+
+* **\[Feature\] Optimistic Concurrency:** Adăugarea coloanei `Version` pe anunțuri și gestionarea erorilor `HTTP 409 Conflict` pentru a preveni rezervarea simultană a aceluiași produs de către doi utilizatori.
+
+* **\[Feature\] Business Validations:**
+
+  * Un cumpărător = maxim 3 rezervări active.
+
+  * Un vânzător nu își poate rezerva propriul anunț.
+
+  * Anunțurile cu status "Sold" nu pot fi rezervate.
+
+* **\[Feature\] TimeProvider Integration:** Crearea unui mecanism (Background Service / Scheduled Job) bazat pe `TimeProvider` pentru expirarea și eliberarea automată a rezervărilor după 48 de ore.
+
+### 4. Vlad Bulgarescu (Technical Debt & Test Engineering)
+
+* **\[Refactoring\] Async EF Core:** Migrarea metodelor `SaveChanges` din Repository-uri către `SaveChangesAsync(cancellationToken)` pentru optimizarea managementului thread-urilor.
+
+* **\[Refactoring\] C# 12 Primary Constructors:** Revizuirea claselor pentru utilizarea corectă a Primary Constructors (asigurarea că dependențele sunt tratate ca `readonly` sau folosirea constructorilor clasici pentru logica de inițializare complexă).
+
+* **\[Testing Cleanup\]**
+
+  * Eliminarea utilizării generării aleatoare (`new Guid()`) în teste, înlocuindu-le cu valori deterministe pentru a preveni testele flaky.
+
+  * Curățarea claselor de tip Builder (eliminarea `Assert`-urilor din ele; aserțiunile rămân strict în fișierele de test).
+
+  * Corectarea aserțiunilor CQRS: verificarea stării răspunsurilor de tip `Result`, nu a stării interne a claselor.
+
+
+
