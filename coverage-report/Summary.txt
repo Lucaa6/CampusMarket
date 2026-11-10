@@ -1,0 +1,48 @@
+Summary
+  Generated on: 11/10/2026 - 2:29:47 PM
+  Coverage date: 11/10/2026 - 2:27:27 PM
+  Parser: Cobertura
+  Assemblies: 1
+  Classes: 26
+  Files: 26
+  Line coverage: 49.8%
+  Covered lines: 317
+  Uncovered lines: 319
+  Coverable lines: 636
+  Total lines: 1203
+  Branch coverage: 54.4% (85 of 156)
+  Covered branches: 85
+  Total branches: 156
+  Method coverage: 49.3% (37 of 75)
+  Full method coverage: 37.3% (28 of 75)
+  Covered methods: 37
+  Fully covered methods: 28
+  Total methods: 75
+
+CampusMarket                                                                        49.8%
+  CampusMarket.Domain.Common.ConcurrencyConflictException                             50%
+  CampusMarket.Domain.Listings.Listing                                              98.7%
+  CampusMarket.Domain.Listings.Money                                                 100%
+  CampusMarket.Domain.Members.DuplicateEmailException                                100%
+  CampusMarket.Domain.Members.FavoriteListing                                       90.9%
+  CampusMarket.Domain.Members.Member                                                  50%
+  CampusMarket.Domain.Members.MemberDirectory                                          0%
+  CampusMarket.Domain.Reservations.Reservation                                      70.2%
+  CampusMarket.Domain.Reservations.ReservationExpiry                                 100%
+  CampusMarket.Features.Listings.ConfirmSale.ConfirmSaleHandler                        0%
+  CampusMarket.Features.Listings.CreateListing.CreateListingHandler                 96.1%
+  CampusMarket.Features.Listings.DeleteListing.DeleteListingHandler                  100%
+  CampusMarket.Features.Listings.GetListingById.GetListingByIdHandler                  0%
+  CampusMarket.Features.Listings.GetListings.GetListingsHandler                        0%
+  CampusMarket.Features.Listings.PublishListing.PublishListingHandler                  0%
+  CampusMarket.Features.Listings.ReserveListing.ReserveListingHandler               93.4%
+  CampusMarket.Features.Listings.UpdateListing.UpdateListingHandler                 90.3%
+  CampusMarket.Features.Members.CreateMember.CreateMemberHandler                       0%
+  CampusMarket.Features.Members.DeleteMember.DeleteMemberHandler                       0%
+  CampusMarket.Features.Members.GetMemberById.GetMemberByIdHandler                     0%
+  CampusMarket.Features.Members.GetMembers.GetMembersHandler                           0%
+  CampusMarket.Features.Members.GetMyReservations.GetMyReservationsHandler             0%
+  CampusMarket.Features.Members.Login.LoginHandler                                     0%
+  CampusMarket.Features.Members.UpdateMember.UpdateMemberHandler                       0%
+  CampusMarket.Features.Reservations.CancelReservation.CancelReservationHandler        0%
+  CampusMarket.Features.Reservations.ExpireReservations.ExpireReservationsHandler   97.2%

@@ -1,3 +1,4 @@
+using CampusMarket.Domain.Common;
 using CampusMarket.Domain.Listings;
 
 namespace CampusMarket.Tests.Fakes;
@@ -8,6 +9,9 @@ public sealed class FakeListingRepository : IListingRepository
 
     public bool RejectAdds { get; set; }
     public bool RejectUpdates { get; set; }
+
+    // When set, the next Update simulates losing a concurrency race (stale Version / unique index).
+    public bool ThrowConflictOnUpdate { get; set; }
 
     public bool Add(Listing listing)
     {
@@ -30,6 +34,9 @@ public sealed class FakeListingRepository : IListingRepository
 
     public bool Update(Listing listing)
     {
+        if (ThrowConflictOnUpdate)
+            throw new ConcurrencyConflictException();
+
         if (RejectUpdates || !_items.ContainsKey(listing.Id))
             return false;
 

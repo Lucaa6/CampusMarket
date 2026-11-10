@@ -25,7 +25,7 @@ public class CreateListingEndpointTests : IntegrationTestBase
             sellerId = member.Id,
             title = "Manual de PSI",
             category = "Carti",
-            condition = "Good", // <-- Trimitem ca text! Dacă API-ul e setat pe text, asta o rezolvă.
+            condition = "Good", 
             ageInMonths = 12,
             price = 45.00m,
             currency = "RON"
