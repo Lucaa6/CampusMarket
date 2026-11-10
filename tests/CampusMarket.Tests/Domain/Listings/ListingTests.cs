@@ -14,7 +14,7 @@ public sealed class ListingTests
     public void Given_ValidDetails_When_Creating_Then_StartsAsDraftWithVersionOne()
     {
         // Arrange
-        var sellerId = Guid.NewGuid();
+        var sellerId = TestIds.Seller;
 
         // Act
         var listing = new Listing(sellerId, "Calculus", "Books", ListingCondition.Good, 12, Price);
@@ -32,7 +32,7 @@ public sealed class ListingTests
     public void Given_PaddedTitleAndCategory_When_Creating_Then_TrimsBoth()
     {
         // Arrange
-        var sellerId = Guid.NewGuid();
+        var sellerId = TestIds.Seller;
 
         // Act
         var listing = new Listing(sellerId, "  Calculus  ", "  Books ", ListingCondition.New, 0, Price);
@@ -46,7 +46,7 @@ public sealed class ListingTests
     public void Given_NoCreatedAt_When_Creating_Then_CreatedAtIsSet()
     {
         // Arrange
-        var sellerId = Guid.NewGuid();
+        var sellerId = TestIds.Seller;
 
         // Act
         var listing = new Listing(sellerId, "Calculus", "Books", ListingCondition.Good, 1, Price);
@@ -87,7 +87,7 @@ public sealed class ListingTests
     public void Given_BlankTitle_When_Creating_Then_ThrowsArgumentException(string title)
     {
         // Arrange
-        var sellerId = Guid.NewGuid();
+        var sellerId = TestIds.Seller;
 
         // Act
         var act = () => new Listing(sellerId, title, "Books", ListingCondition.Good, 1, Price);
@@ -102,7 +102,7 @@ public sealed class ListingTests
     public void Given_BlankCategory_When_Creating_Then_ThrowsArgumentException(string category)
     {
         // Arrange
-        var sellerId = Guid.NewGuid();
+        var sellerId = TestIds.Seller;
 
         // Act
         var act = () => new Listing(sellerId, "Calculus", category, ListingCondition.Good, 1, Price);
@@ -115,7 +115,7 @@ public sealed class ListingTests
     public void Given_UndefinedCondition_When_Creating_Then_ThrowsArgumentException()
     {
         // Arrange
-        var sellerId = Guid.NewGuid();
+        var sellerId = TestIds.Seller;
         var condition = (ListingCondition)99;
 
         // Act
@@ -129,7 +129,7 @@ public sealed class ListingTests
     public void Given_NegativeAge_When_Creating_Then_ThrowsArgumentException()
     {
         // Arrange
-        var sellerId = Guid.NewGuid();
+        var sellerId = TestIds.Seller;
 
         // Act
         var act = () => new Listing(sellerId, "Calculus", "Books", ListingCondition.Good, -1, Price);
@@ -142,7 +142,7 @@ public sealed class ListingTests
     public void Given_ZeroAge_When_Creating_Then_IsAccepted()
     {
         // Arrange
-        var sellerId = Guid.NewGuid();
+        var sellerId = TestIds.Seller;
 
         // Act
         var listing = new Listing(sellerId, "Calculus", "Books", ListingCondition.New, 0, Price);
@@ -155,7 +155,7 @@ public sealed class ListingTests
     public void Given_NullPrice_When_Creating_Then_ThrowsArgumentNullException()
     {
         // Arrange
-        var sellerId = Guid.NewGuid();
+        var sellerId = TestIds.Seller;
 
         // Act
         var act = () => new Listing(sellerId, "Calculus", "Books", ListingCondition.Good, 1, null!);
@@ -250,7 +250,7 @@ public sealed class ListingTests
     {
         // Arrange
         var listing = ListingBuilder.Active();
-        var buyerId = Guid.NewGuid();
+        var buyerId = TestIds.Buyer;
 
         // Act
         listing.MarkAsReserved(buyerId);
@@ -264,7 +264,7 @@ public sealed class ListingTests
     public void Given_SellerAsBuyer_When_Reserving_Then_ThrowsInvalidOperation()
     {
         // Arrange
-        var sellerId = Guid.NewGuid();
+        var sellerId = TestIds.Seller;
         var listing = ListingBuilder.Active(sellerId);
 
         // Act
@@ -281,7 +281,7 @@ public sealed class ListingTests
         var listing = ListingBuilder.Sold();
 
         // Act
-        var act = () => listing.MarkAsReserved(Guid.NewGuid());
+        var act = () => listing.MarkAsReserved(TestIds.Buyer);
 
         // Assert
         act.Should().Throw<InvalidOperationException>().WithMessage("A sold listing cannot be reserved.");
@@ -296,7 +296,7 @@ public sealed class ListingTests
         var listing = ListingBuilder.WithStatus(status);
 
         // Act
-        var act = () => listing.MarkAsReserved(Guid.NewGuid());
+        var act = () => listing.MarkAsReserved(TestIds.Buyer);
 
         // Assert
         act.Should().Throw<InvalidOperationException>().WithMessage("Only active listings can be reserved.");
@@ -373,7 +373,7 @@ public sealed class ListingTests
     {
         // Arrange
         var listing = ListingBuilder.Active();
-        var favorite = new FavoriteListing(Guid.NewGuid(), listing.Id);
+        var favorite = new FavoriteListing(TestIds.Member, listing.Id);
 
         // Act
         listing.AddFavoriteLink(favorite);
@@ -387,7 +387,7 @@ public sealed class ListingTests
     {
         // Arrange
         var listing = ListingBuilder.Active();
-        var memberId = Guid.NewGuid();
+        var memberId = TestIds.Member;
         listing.AddFavoriteLink(new FavoriteListing(memberId, listing.Id));
 
         // Act
@@ -402,7 +402,7 @@ public sealed class ListingTests
     {
         // Arrange
         var listing = ListingBuilder.Active();
-        var memberId = Guid.NewGuid();
+        var memberId = TestIds.Member;
         listing.AddFavoriteLink(new FavoriteListing(memberId, listing.Id));
 
         // Act

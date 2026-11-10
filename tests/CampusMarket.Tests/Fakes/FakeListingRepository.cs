@@ -9,33 +9,44 @@ public sealed class FakeListingRepository : IListingRepository
     public bool RejectAdds { get; set; }
     public bool RejectUpdates { get; set; }
 
-    public bool Add(Listing listing)
+    public Task<bool> AddAsync(Listing listing, CancellationToken cancellationToken = default)
     {
         if (RejectAdds || _items.ContainsKey(listing.Id))
-            return false;
+            return Task.FromResult(false);
 
         _items[listing.Id] = listing;
-        return true;
+        return Task.FromResult(true);
     }
 
-    public Listing? GetById(Guid id) => _items.GetValueOrDefault(id);
+    public Task<Listing?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_items.GetValueOrDefault(id));
 
-    public IReadOnlyList<Listing> GetAll(string? category = null, ListingStatus? status = null, string? searchTerm = null,ListingCondition? condition = null , int pageNumber = 1, int pageSize = 10)
+    public Task<IReadOnlyList<Listing>> GetAllAsync(
+        string? category = null,
+        ListingStatus? status = null,
+        string? searchTerm = null,
+        ListingCondition? condition = null,
+        int pageNumber = 1,
+        int pageSize = 10,
+        CancellationToken cancellationToken = default)
     {
-        return _items.Values
+        IReadOnlyList<Listing> page = _items.Values
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToList();
+
+        return Task.FromResult(page);
     }
 
-    public bool Update(Listing listing)
+    public Task<bool> UpdateAsync(Listing listing, CancellationToken cancellationToken = default)
     {
         if (RejectUpdates || !_items.ContainsKey(listing.Id))
-            return false;
+            return Task.FromResult(false);
 
         _items[listing.Id] = listing;
-        return true;
+        return Task.FromResult(true);
     }
 
-    public bool Delete(Guid id) => _items.Remove(id);
+    public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_items.Remove(id));
 }

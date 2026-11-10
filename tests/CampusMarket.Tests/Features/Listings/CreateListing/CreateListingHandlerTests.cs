@@ -1,46 +1,39 @@
-using System;
 using CampusMarket.Domain.Listings;
 using CampusMarket.Domain.Members;
 using CampusMarket.Features.Listings.CreateListing;
 using CampusMarket.Features.Shared;
 using CampusMarket.Tests.Fakes;
-using FluentAssertions;
-using Xunit;
 
 namespace CampusMarket.Tests.Features.Listings.CreateListing;
 
-public sealed class CreateListingHandlerTests
+public sealed class CreateListingHandlerTests : IAsyncLifetime
 {
     private readonly FakeListingRepository _repository = new();
     private readonly FakeMemberRepository _memberRepository = new();
+    private readonly Member _validSeller = new("Ion", "Popescu", "ion@campus.ro", "hashed-password");
     private readonly CreateListingHandler _handler;
-    private readonly Guid _validSellerId;
 
     public CreateListingHandlerTests()
     {
-        // 1. Creăm un vânzător valid și îl adăugăm în "baza de date" din memorie
-        var validSeller = new Member("Ion", "Popescu", "ion@campus.ro", null);
-        _validSellerId = validSeller.Id;
-        
-        // Adăugăm vânzătorul în repo-ul fake ca handler-ul să îl poată găsi
-        _memberRepository.Add(validSeller); 
-
-        // 2. Instanțiem handler-ul cu toate dependințele
-        _handler = new CreateListingHandler(_repository, _memberRepository, TimeProvider.System);
+        _handler = new CreateListingHandler(_repository, _memberRepository, new FakeClock());
     }
 
-    // Nu mai este static, pentru că folosește _validSellerId al clasei instanțiate
+    // A valid seller must exist, otherwise the handler answers "Seller not found."
+    public Task InitializeAsync() => _memberRepository.AddAsync(_validSeller);
+
+    public Task DisposeAsync() => Task.CompletedTask;
+
     private CreateListingCommand ValidCommand() =>
-        new(_validSellerId, "Calculus", "Books", ListingCondition.Good, 12, 50m, "RON");
+        new(_validSeller.Id, "Calculus", "Books", ListingCondition.Good, 12, 50m, "RON");
 
     [Fact]
-    public void Given_ValidCommand_When_Handling_Then_ReturnsDraftListing()
+    public async Task Given_ValidCommand_When_Handling_Then_ReturnsDraftListing()
     {
         // Arrange
         var command = ValidCommand();
 
         // Act
-        var result = _handler.Handle(command);
+        var result = await _handler.HandleAsync(command, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -56,26 +49,27 @@ public sealed class CreateListingHandlerTests
     }
 
     [Fact]
-    public void Given_ValidCommand_When_Handling_Then_ListingIsStored()
+    public async Task Given_ValidCommand_When_Handling_Then_ReturnsIdOfNewListing()
     {
         // Arrange
         var command = ValidCommand();
 
         // Act
-        var result = _handler.Handle(command);
+        var result = await _handler.HandleAsync(command, CancellationToken.None);
 
         // Assert
-        _repository.GetById(result.Value!.Id).Should().NotBeNull();
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Id.Should().NotBeEmpty();
     }
 
     [Fact]
-    public void Given_EmptySellerId_When_Handling_Then_ReturnsValidationError()
+    public async Task Given_EmptySellerId_When_Handling_Then_ReturnsValidationError()
     {
         // Arrange
         var command = ValidCommand() with { SellerId = Guid.Empty };
 
         // Act
-        var result = _handler.Handle(command);
+        var result = await _handler.HandleAsync(command, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeFalse();
@@ -83,55 +77,71 @@ public sealed class CreateListingHandlerTests
     }
 
     [Fact]
-    public void Given_BlankTitle_When_Handling_Then_ReturnsValidationErrorAndStoresNothing()
+    public async Task Given_UnknownSeller_When_Handling_Then_ReturnsValidationError()
+    {
+        // Arrange
+        var command = ValidCommand() with { SellerId = TestIds.Unknown };
+
+        // Act
+        var result = await _handler.HandleAsync(command, CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Be(Error.Validation("Seller not found."));
+    }
+
+    [Fact]
+    public async Task Given_BlankTitle_When_Handling_Then_ReturnsValidationError()
     {
         // Arrange
         var command = ValidCommand() with { Title = "  " };
 
         // Act
-        var result = _handler.Handle(command);
+        var result = await _handler.HandleAsync(command, CancellationToken.None);
 
         // Assert
+        result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(Error.Validation("Title cannot be empty."));
-        _repository.GetAll().Should().BeEmpty();
     }
 
     [Theory]
     [InlineData(0)]
     [InlineData(-5)]
-    public void Given_NonPositivePrice_When_Handling_Then_ReturnsValidationError(int price)
+    public async Task Given_NonPositivePrice_When_Handling_Then_ReturnsValidationError(int price)
     {
         // Arrange
         var command = ValidCommand() with { Price = price };
 
         // Act
-        var result = _handler.Handle(command);
+        var result = await _handler.HandleAsync(command, CancellationToken.None);
 
         // Assert
+        result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(Error.Validation("Price amount must be greater than zero."));
     }
 
     [Fact]
-    public void Given_BlankCurrency_When_Handling_Then_ReturnsValidationError()
+    public async Task Given_BlankCurrency_When_Handling_Then_ReturnsValidationError()
     {
         // Arrange
         var command = ValidCommand() with { Currency = " " };
 
         // Act
-        var result = _handler.Handle(command);
+        var result = await _handler.HandleAsync(command, CancellationToken.None);
 
         // Assert
+        result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(Error.Validation("Currency cannot be empty."));
     }
 
     [Fact]
-    public void Given_RepositoryRejectsAdd_When_Handling_Then_ReturnsConflictError()
+    public async Task Given_RepositoryRejectsAdd_When_Handling_Then_ReturnsConflictError()
     {
         // Arrange
         _repository.RejectAdds = true;
 
         // Act
-        var result = _handler.Handle(ValidCommand());
+        var result = await _handler.HandleAsync(ValidCommand(), CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeFalse();

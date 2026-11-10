@@ -8,8 +8,8 @@ public sealed class FavoriteListingTests
     public void Given_ValidIds_When_Creating_Then_KeepsIds()
     {
         // Arrange
-        var memberId = Guid.NewGuid();
-        var listingId = Guid.NewGuid();
+        var memberId = TestIds.Member;
+        var listingId = TestIds.Listing;
 
         // Act
         var favorite = new FavoriteListing(memberId, listingId);
@@ -23,10 +23,10 @@ public sealed class FavoriteListingTests
     public void Given_NoAddedAt_When_Creating_Then_AddedAtIsSet()
     {
         // Arrange
-        var memberId = Guid.NewGuid();
+        var memberId = TestIds.Member;
 
         // Act
-        var favorite = new FavoriteListing(memberId, Guid.NewGuid());
+        var favorite = new FavoriteListing(memberId, TestIds.Listing);
 
         // Assert
         favorite.AddedAt.Should().NotBe(default(DateTimeOffset));
@@ -39,7 +39,7 @@ public sealed class FavoriteListingTests
         var addedAt = new DateTimeOffset(2026, 2, 2, 8, 30, 0, TimeSpan.Zero);
 
         // Act
-        var favorite = new FavoriteListing(Guid.NewGuid(), Guid.NewGuid(), addedAt);
+        var favorite = new FavoriteListing(TestIds.Member, TestIds.Listing, addedAt);
 
         // Assert
         favorite.AddedAt.Should().Be(addedAt);
@@ -49,7 +49,7 @@ public sealed class FavoriteListingTests
     public void Given_EmptyMemberId_When_Creating_Then_ThrowsArgumentException()
     {
         // Arrange
-        var listingId = Guid.NewGuid();
+        var listingId = TestIds.Listing;
 
         // Act
         var act = () => new FavoriteListing(Guid.Empty, listingId);
@@ -62,7 +62,7 @@ public sealed class FavoriteListingTests
     public void Given_EmptyListingId_When_Creating_Then_ThrowsArgumentException()
     {
         // Arrange
-        var memberId = Guid.NewGuid();
+        var memberId = TestIds.Member;
 
         // Act
         var act = () => new FavoriteListing(memberId, Guid.Empty);

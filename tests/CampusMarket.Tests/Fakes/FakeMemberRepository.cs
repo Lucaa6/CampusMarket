@@ -8,27 +8,33 @@ public sealed class FakeMemberRepository : IMemberRepository
 
     public bool RejectAdds { get; set; }
 
-    public bool Add(Member member)
+    public Task<bool> AddAsync(Member member, CancellationToken cancellationToken = default)
     {
         if (RejectAdds || _items.ContainsKey(member.Id))
-            return false;
+            return Task.FromResult(false);
 
         _items[member.Id] = member;
-        return true;
+        return Task.FromResult(true);
     }
 
-    public Member? GetById(Guid id) => _items.GetValueOrDefault(id);
+    public Task<Member?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_items.GetValueOrDefault(id));
 
-    public IReadOnlyList<Member> GetAll() => _items.Values.ToList();
+    public Task<IReadOnlyList<Member>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<Member> members = _items.Values.ToList();
+        return Task.FromResult(members);
+    }
 
-    public bool Update(Member member)
+    public Task<bool> UpdateAsync(Member member, CancellationToken cancellationToken = default)
     {
         if (!_items.ContainsKey(member.Id))
-            return false;
+            return Task.FromResult(false);
 
         _items[member.Id] = member;
-        return true;
+        return Task.FromResult(true);
     }
 
-    public bool Delete(Guid id) => _items.Remove(id);
+    public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_items.Remove(id));
 }
