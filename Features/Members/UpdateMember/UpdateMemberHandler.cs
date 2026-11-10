@@ -3,20 +3,16 @@ using CampusMarket.Features.Shared;
 
 namespace CampusMarket.Features.Members.UpdateMember;
 
-public sealed class UpdateMemberHandler : ICommandHandler<UpdateMemberCommand, Result<UpdateMemberResponse>>
+public sealed class UpdateMemberHandler(MemberDirectory directory) : ICommandHandler<UpdateMemberCommand, Result<UpdateMemberResponse>>
 {
-    private readonly MemberDirectory _directory;
+    private readonly MemberDirectory _directory = directory;
 
-    public UpdateMemberHandler(MemberDirectory directory)
-    {
-        _directory = directory;
-    }
-
-    public Result<UpdateMemberResponse> Handle(UpdateMemberCommand command)
+    public async Task<Result<UpdateMemberResponse>> HandleAsync(UpdateMemberCommand command, CancellationToken cancellationToken)
     {
         try
         {
-            var member = _directory.ChangeProfile(command.Id, command.FirstName, command.LastName, command.Email);
+            var member = await _directory.ChangeProfileAsync(
+                command.Id, command.FirstName, command.LastName, command.Email, cancellationToken);
             if (member is null)
                 return Result<UpdateMemberResponse>.NotFound("Member not found.");
 

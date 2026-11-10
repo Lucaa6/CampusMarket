@@ -3,18 +3,13 @@ using CampusMarket.Features.Shared;
 
 namespace CampusMarket.Features.Listings.GetListingById;
 
-public sealed class GetListingByIdHandler : IQueryHandler<GetListingByIdQuery, Result<GetListingByIdResponse>>
+public sealed class GetListingByIdHandler(IListingRepository repository) : IQueryHandler<GetListingByIdQuery, Result<GetListingByIdResponse>>
 {
-    private readonly IListingRepository _repository;
+    private readonly IListingRepository _repository = repository;
 
-    public GetListingByIdHandler(IListingRepository repository)
+    public async Task<Result<GetListingByIdResponse>> HandleAsync(GetListingByIdQuery query, CancellationToken cancellationToken)
     {
-        _repository = repository;
-    }
-
-    public Result<GetListingByIdResponse> Handle(GetListingByIdQuery query)
-    {
-        var listing = _repository.GetById(query.Id);
+        var listing = await _repository.GetByIdAsync(query.Id, cancellationToken);
         if (listing is null)
             return Result<GetListingByIdResponse>.NotFound("Listing not found.");
 

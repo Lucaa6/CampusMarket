@@ -42,7 +42,7 @@ public sealed class ReservationExpiryWorker : BackgroundService
         //     //     var handler = scope.ServiceProvider
         //     //         .GetRequiredService<ICommandHandler<ExpireReservationsCommand, Result<ExpireReservationsResponse>>>();
         //     //
-        //     //     var result = handler.Handle(new ExpireReservationsCommand());
+        //     //     var result = await handler.HandleAsync(new ExpireReservationsCommand(), stoppingToken);
         //     //     if (result.IsSuccess && result.Value!.ExpiredCount > 0)
         //     //         _logger.LogInformation("Expired {Count} overdue reservation(s).", result.Value.ExpiredCount);
         //     // }

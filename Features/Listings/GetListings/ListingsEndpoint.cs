@@ -9,17 +9,18 @@ public static class ListingsEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/", Handle).WithName("GetListings");
 
-    private static Results<Ok<GetListingsResponse>, BadRequest<ProblemDetails>> Handle(
+    private static async Task<Results<Ok<GetListingsResponse>, BadRequest<ProblemDetails>>> Handle(
         [AsParameters] GetListingsRequest request,
-        IQueryHandler<GetListingsQuery, Result<GetListingsResponse>> handler)
+        IQueryHandler<GetListingsQuery, Result<GetListingsResponse>> handler,
+        CancellationToken cancellationToken)
     {
-        var result = handler.Handle(new GetListingsQuery(
+        var result = await handler.HandleAsync(new GetListingsQuery(
             request.Category,
             request.Status,
             request.SearchTerm,
             request.Condition,
             request.PageNumber,
-            request.PageSize));
+            request.PageSize), cancellationToken);
 
         return result.IsSuccess
             ? TypedResults.Ok(result.Value!)

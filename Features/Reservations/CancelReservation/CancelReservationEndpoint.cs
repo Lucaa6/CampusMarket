@@ -9,11 +9,12 @@ public static class CancelReservationEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapPost("/{id:guid}/cancel", Handle).WithName("CancelReservation");
 
-    private static Results<Ok<CancelReservationResponse>, NotFound, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
+    private static async Task<Results<Ok<CancelReservationResponse>, NotFound, BadRequest<ProblemDetails>, Conflict<ProblemDetails>>> Handle(
         Guid id,
-        ICommandHandler<CancelReservationCommand, Result<CancelReservationResponse>> handler)
+        ICommandHandler<CancelReservationCommand, Result<CancelReservationResponse>> handler,
+        CancellationToken cancellationToken)
     {
-        var result = handler.Handle(new CancelReservationCommand(id));
+        var result = await handler.HandleAsync(new CancelReservationCommand(id), cancellationToken);
 
         if (result.IsSuccess)
             return TypedResults.Ok(result.Value!);

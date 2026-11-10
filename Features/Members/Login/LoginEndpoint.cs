@@ -9,12 +9,13 @@ public static class LoginEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapPost("/login", Handle).WithName("LoginMember");
 
-    private static Results<Ok<LoginResponse>, BadRequest<ProblemDetails>> Handle(
+    private static async Task<Results<Ok<LoginResponse>, BadRequest<ProblemDetails>>> Handle(
         LoginRequest request,
-        ICommandHandler<LoginCommand, Result<LoginResponse>> handler)
+        ICommandHandler<LoginCommand, Result<LoginResponse>> handler,
+        CancellationToken cancellationToken)
     {
         var command = new LoginCommand(request.Email, request.Password);
-        var result = handler.Handle(command);
+        var result = await handler.HandleAsync(command, cancellationToken);
 
         if (result.IsSuccess)
             return TypedResults.Ok(result.Value!);

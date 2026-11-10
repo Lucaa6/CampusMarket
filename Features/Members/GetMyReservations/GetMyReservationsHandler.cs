@@ -4,29 +4,22 @@ using CampusMarket.Features.Shared;
 
 namespace CampusMarket.Features.Members.GetMyReservations;
 
-public sealed class GetMyReservationsHandler : IQueryHandler<GetMyReservationsQuery, Result<GetMyReservationsResponse>>
+public sealed class GetMyReservationsHandler(
+    IMemberRepository memberRepository,
+    IReservationRepository reservationRepository) : IQueryHandler<GetMyReservationsQuery, Result<GetMyReservationsResponse>>
 {
-    private readonly IMemberRepository _memberRepository;
-    private readonly IReservationRepository _reservationRepository;
+    private readonly IMemberRepository _memberRepository = memberRepository;
+    private readonly IReservationRepository _reservationRepository = reservationRepository;
 
-    public GetMyReservationsHandler(
-        IMemberRepository memberRepository,
-        IReservationRepository reservationRepository)
+    public async Task<Result<GetMyReservationsResponse>> HandleAsync(GetMyReservationsQuery query, CancellationToken cancellationToken)
     {
-        _memberRepository = memberRepository;
-        _reservationRepository = reservationRepository;
-    }
-
-    public Result<GetMyReservationsResponse> Handle(GetMyReservationsQuery query)
-    {
-        var member = _memberRepository.GetById(query.MemberId);
+        var member = await _memberRepository.GetByIdAsync(query.MemberId, cancellationToken);
         if (member is null)
             return Result<GetMyReservationsResponse>.NotFound("Member not found.");
 
-        var reservations = _reservationRepository.GetByBuyerId(query.MemberId);
+        var reservations = await _reservationRepository.GetByBuyerIdAsync(query.MemberId, cancellationToken);
         var items = reservations.Select(ReservationItem.From).ToList();
 
         return Result<GetMyReservationsResponse>.Success(new GetMyReservationsResponse(items.Count, items));
     }
 }
-

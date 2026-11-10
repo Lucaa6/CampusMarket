@@ -1,5 +1,7 @@
 namespace CampusMarket.Domain.Members;
 
+// Classic constructor on purpose: it validates the dependency and defaults the clock,
+// which is initialization logic rather than plain dependency capture.
 public sealed class MemberDirectory
 {
     private readonly IMemberRepository _members;
@@ -14,35 +16,45 @@ public sealed class MemberDirectory
     // The e-mail pre-check gives a friendly error in the common case. It cannot be the only guard
     // (two requests can pass it together), so the database has a unique index on Email and the
     // repository turns that violation into DuplicateEmailException as well.
-    public Member Register(string firstName, string lastName, string email , string passwordHash)
+    public async Task<Member> RegisterAsync(
+        string firstName,
+        string lastName,
+        string email,
+        string passwordHash,
+        CancellationToken cancellationToken = default)
     {
-        var member = new Member(firstName, lastName, email, passwordHash,_clock.GetUtcNow());
+        var member = new Member(firstName, lastName, email, passwordHash, _clock.GetUtcNow());
 
-        if (IsEmailTaken(member.Email, exceptMemberId: null))
+        if (await IsEmailTakenAsync(member.Email, exceptMemberId: null, cancellationToken))
             throw new DuplicateEmailException(member.Email);
 
-        if (!_members.Add(member))
+        if (!await _members.AddAsync(member, cancellationToken))
             throw new InvalidOperationException("A member with this Id already exists.");
-       
+
         return member;
     }
 
-    public Member? ChangeProfile(Guid id, string firstName, string lastName, string email)
+    public async Task<Member?> ChangeProfileAsync(
+        Guid id,
+        string firstName,
+        string lastName,
+        string email,
+        CancellationToken cancellationToken = default)
     {
         var candidate = new Member(firstName, lastName, email);
 
-        var member = _members.GetById(id);
+        var member = await _members.GetByIdAsync(id, cancellationToken);
         if (member is null)
             return null;
 
-        if (IsEmailTaken(candidate.Email, exceptMemberId: id))
+        if (await IsEmailTakenAsync(candidate.Email, exceptMemberId: id, cancellationToken))
             throw new DuplicateEmailException(candidate.Email);
 
         member.UpdateProfile(firstName, lastName, email);
-        _members.Update(member);
+        await _members.UpdateAsync(member, cancellationToken);
         return member;
     }
 
-    private bool IsEmailTaken(string normalizedEmail, Guid? exceptMemberId) =>
-        _members.GetAll().Any(m => m.Id != exceptMemberId && m.Email == normalizedEmail);
+    private async Task<bool> IsEmailTakenAsync(string normalizedEmail, Guid? exceptMemberId, CancellationToken cancellationToken) =>
+        (await _members.GetAllAsync(cancellationToken)).Any(m => m.Id != exceptMemberId && m.Email == normalizedEmail);
 }

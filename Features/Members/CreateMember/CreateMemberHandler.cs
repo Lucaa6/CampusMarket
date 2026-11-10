@@ -3,21 +3,17 @@ using CampusMarket.Features.Shared;
 
 namespace CampusMarket.Features.Members.CreateMember;
 
-public sealed class CreateMemberHandler : ICommandHandler<CreateMemberCommand, Result<CreateMemberResponse>>
+public sealed class CreateMemberHandler(MemberDirectory directory) : ICommandHandler<CreateMemberCommand, Result<CreateMemberResponse>>
 {
-    private readonly MemberDirectory _directory;
+    private readonly MemberDirectory _directory = directory;
 
-    public CreateMemberHandler(MemberDirectory directory)
-    {
-        _directory = directory;
-    }
-
-    public Result<CreateMemberResponse> Handle(CreateMemberCommand command)
+    public async Task<Result<CreateMemberResponse>> HandleAsync(CreateMemberCommand command, CancellationToken cancellationToken)
     {
         try
         {
             string passwordHash = BCrypt.Net.BCrypt.HashPassword(command.Password);
-            var member = _directory.Register(command.FirstName, command.LastName, command.Email,passwordHash);
+            var member = await _directory.RegisterAsync(
+                command.FirstName, command.LastName, command.Email, passwordHash, cancellationToken);
             return Result<CreateMemberResponse>.Success(CreateMemberResponse.From(member));
         }
         catch (ArgumentException ex)

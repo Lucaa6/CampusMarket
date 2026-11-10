@@ -9,12 +9,13 @@ public static class ReserveListingEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapPost("/{id:guid}/reserve", Handle).WithName("ReserveListing").RequireAuthorization();
 
-    private static Results<Ok<ReserveListingResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
+    private static async Task<Results<Ok<ReserveListingResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>>> Handle(
         Guid id,
         ReserveListingRequest request,
-        ICommandHandler<ReserveListingCommand, Result<ReserveListingResponse>> handler)
+        ICommandHandler<ReserveListingCommand, Result<ReserveListingResponse>> handler,
+        CancellationToken cancellationToken)
     {
-        var result = handler.Handle(new ReserveListingCommand(id, request.BuyerId));
+        var result = await handler.HandleAsync(new ReserveListingCommand(id, request.BuyerId), cancellationToken);
 
         if (result.IsSuccess)
             return TypedResults.Ok(result.Value!);

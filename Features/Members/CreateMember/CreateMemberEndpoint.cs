@@ -9,12 +9,13 @@ public static class CreateMemberEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapPost("/", Handle).WithName("CreateMember");
 
-    private static Results<Created<CreateMemberResponse>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
+    private static async Task<Results<Created<CreateMemberResponse>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>>> Handle(
         CreateMemberRequest request,
-        ICommandHandler<CreateMemberCommand, Result<CreateMemberResponse>> handler)
+        ICommandHandler<CreateMemberCommand, Result<CreateMemberResponse>> handler,
+        CancellationToken cancellationToken)
     {
         var command = new CreateMemberCommand(request.FirstName, request.LastName, request.Email, request.Password);
-        var result = handler.Handle(command);
+        var result = await handler.HandleAsync(command, cancellationToken);
 
         if (result.IsSuccess)
             return TypedResults.Created($"/api/v1/members/{result.Value!.Id}", result.Value);

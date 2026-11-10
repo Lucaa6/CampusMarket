@@ -3,18 +3,13 @@ using CampusMarket.Features.Shared;
 
 namespace CampusMarket.Features.Members.DeleteMember;
 
-public sealed class DeleteMemberHandler : ICommandHandler<DeleteMemberCommand, Result>
+public sealed class DeleteMemberHandler(IMemberRepository repository) : ICommandHandler<DeleteMemberCommand, Result>
 {
-    private readonly IMemberRepository _repository;
+    private readonly IMemberRepository _repository = repository;
 
-    public DeleteMemberHandler(IMemberRepository repository)
+    public async Task<Result> HandleAsync(DeleteMemberCommand command, CancellationToken cancellationToken)
     {
-        _repository = repository;
-    }
-
-    public Result Handle(DeleteMemberCommand command)
-    {
-        return _repository.Delete(command.Id)
+        return await _repository.DeleteAsync(command.Id, cancellationToken)
             ? Result.Success()
             : Result.NotFound("Member not found.");
     }

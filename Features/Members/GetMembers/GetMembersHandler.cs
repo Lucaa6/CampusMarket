@@ -3,18 +3,13 @@ using CampusMarket.Features.Shared;
 
 namespace CampusMarket.Features.Members.GetMembers;
 
-public sealed class GetMembersHandler : IQueryHandler<GetMembersQuery, Result<GetMembersResponse>>
+public sealed class GetMembersHandler(IMemberRepository repository) : IQueryHandler<GetMembersQuery, Result<GetMembersResponse>>
 {
-    private readonly IMemberRepository _repository;
+    private readonly IMemberRepository _repository = repository;
 
-    public GetMembersHandler(IMemberRepository repository)
+    public async Task<Result<GetMembersResponse>> HandleAsync(GetMembersQuery query, CancellationToken cancellationToken)
     {
-        _repository = repository;
-    }
-
-    public Result<GetMembersResponse> Handle(GetMembersQuery query)
-    {
-        IEnumerable<Member> members = _repository.GetAll();
+        IEnumerable<Member> members = await _repository.GetAllAsync(cancellationToken);
 
         if (!string.IsNullOrWhiteSpace(query.Email))
         {

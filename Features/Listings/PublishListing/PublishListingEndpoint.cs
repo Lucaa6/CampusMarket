@@ -9,11 +9,12 @@ public static class PublishListingEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapPost("/{id:guid}/publish", Handle).WithName("PublishListing").RequireAuthorization();
 
-    private static Results<Ok<PublishListingResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>> Handle(
+    private static async Task<Results<Ok<PublishListingResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>>> Handle(
         Guid id,
-        ICommandHandler<PublishListingCommand, Result<PublishListingResponse>> handler)
+        ICommandHandler<PublishListingCommand, Result<PublishListingResponse>> handler,
+        CancellationToken cancellationToken)
     {
-        var result = handler.Handle(new PublishListingCommand(id));
+        var result = await handler.HandleAsync(new PublishListingCommand(id), cancellationToken);
 
         if (result.IsSuccess)
             return TypedResults.Ok(result.Value!);

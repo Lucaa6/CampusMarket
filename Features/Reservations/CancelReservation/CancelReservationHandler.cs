@@ -4,29 +4,22 @@ using CampusMarket.Features.Shared;
 
 namespace CampusMarket.Features.Reservations.CancelReservation;
 
-public sealed class CancelReservationHandler : ICommandHandler<CancelReservationCommand, Result<CancelReservationResponse>>
+public sealed class CancelReservationHandler(
+    IReservationRepository reservationRepository,
+    IListingRepository listingRepository,
+    TimeProvider timeProvider) : ICommandHandler<CancelReservationCommand, Result<CancelReservationResponse>>
 {
-    private readonly IReservationRepository _reservationRepository;
-    private readonly IListingRepository _listingRepository;
-    private readonly TimeProvider _timeProvider;
+    private readonly IReservationRepository _reservationRepository = reservationRepository;
+    private readonly IListingRepository _listingRepository = listingRepository;
+    private readonly TimeProvider _timeProvider = timeProvider;
 
-    public CancelReservationHandler(
-        IReservationRepository reservationRepository,
-        IListingRepository listingRepository,
-        TimeProvider timeProvider)
+    public async Task<Result<CancelReservationResponse>> HandleAsync(CancelReservationCommand command, CancellationToken cancellationToken)
     {
-        _reservationRepository = reservationRepository;
-        _listingRepository = listingRepository;
-        _timeProvider = timeProvider;
-    }
-
-    public Result<CancelReservationResponse> Handle(CancelReservationCommand command)
-    {
-        var reservation = _reservationRepository.GetById(command.Id);
+        var reservation = await _reservationRepository.GetByIdAsync(command.Id, cancellationToken);
         if (reservation is null)
             return Result<CancelReservationResponse>.NotFound("Reservation not found.");
 
-        var listing = _listingRepository.GetById(reservation.ListingId);
+        var listing = await _listingRepository.GetByIdAsync(reservation.ListingId, cancellationToken);
         if (listing is null)
             return Result<CancelReservationResponse>.NotFound("Listing not found.");
 
@@ -43,10 +36,9 @@ public sealed class CancelReservationHandler : ICommandHandler<CancelReservation
             return Result<CancelReservationResponse>.Conflict(ex.Message);
         }
 
-        _reservationRepository.Update(reservation);
-        _listingRepository.Update(listing);
+        await _reservationRepository.UpdateAsync(reservation, cancellationToken);
+        await _listingRepository.UpdateAsync(listing, cancellationToken);
 
         return Result<CancelReservationResponse>.Success(CancelReservationResponse.From(reservation));
     }
 }
-
