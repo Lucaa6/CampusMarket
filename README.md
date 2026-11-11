@@ -203,7 +203,7 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
 
 ### 1. Covalciuc Luca (Auth, Users & API Architecture)
 
-* **\[Feature\] Auth System:** Implementare sistem complet de autentificare (Login + Register User) și legarea utilizatorilor de anunțuri.
+* **\[Feature\] Auth System:** Implementare sistem complet de autentificare (Login + Register User).
 
 * **\[Feature\] API Versioning:** Implementare versionare API (ex: `/api/v1/listings`) conform cerințelor arhitecturale.
 
@@ -237,15 +237,15 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
 
 * **\[Refactoring\] Async EF Core:** Migrarea metodelor `SaveChanges` din Repository-uri către `SaveChangesAsync(cancellationToken)` pentru optimizarea managementului thread-urilor.
 
-* **\[Refactoring\] C# 12 Primary Constructors:** Revizuirea claselor pentru utilizarea corectă a Primary Constructors (asigurarea că dependențele sunt tratate ca `readonly` sau folosirea constructorilor clasici pentru logica de inițializare complexă).
+* **\[Refactoring\] C# 12 Primary Constructors:** Revizuirea claselor pentru utilizarea corectă a Primary Constructors.
 
 * **\[Testing Cleanup\]**
 
   * Eliminarea utilizării generării aleatoare (`new Guid()`) în teste, înlocuindu-le cu valori deterministe pentru a preveni testele flaky.
 
-  * Curățarea claselor de tip Builder (eliminarea `Assert`-urilor din ele; aserțiunile rămân strict în fișierele de test).
+  * Curățarea claselor de tip Builder (eliminarea `Assert`-urilor din ele; rămân strict în fișierele de test).
 
-  * Corectarea aserțiunilor CQRS: verificarea stării răspunsurilor de tip `Result`, nu a stării interne a claselor.
+  * Corectarea asserturilor CQRS: verificarea stării răspunsurilor de tip `Result`, nu a stării interne a claselor.
 
 
 
