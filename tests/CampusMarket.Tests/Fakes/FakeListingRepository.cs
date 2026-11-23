@@ -1,0 +1,52 @@
+using CampusMarket.Domain.Listings;
+
+namespace CampusMarket.Tests.Fakes;
+
+public sealed class FakeListingRepository : IListingRepository
+{
+    private readonly Dictionary<Guid, Listing> _items = new();
+
+    public bool RejectAdds { get; set; }
+    public bool RejectUpdates { get; set; }
+
+    public Task<bool> AddAsync(Listing listing, CancellationToken cancellationToken = default)
+    {
+        if (RejectAdds || _items.ContainsKey(listing.Id))
+            return Task.FromResult(false);
+
+        _items[listing.Id] = listing;
+        return Task.FromResult(true);
+    }
+
+    public Task<Listing?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_items.GetValueOrDefault(id));
+
+    public Task<IReadOnlyList<Listing>> GetAllAsync(
+        string? category = null,
+        ListingStatus? status = null,
+        string? searchTerm = null,
+        ListingCondition? condition = null,
+        int pageNumber = 1,
+        int pageSize = 10,
+        CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<Listing> page = _items.Values
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+
+        return Task.FromResult(page);
+    }
+
+    public Task<bool> UpdateAsync(Listing listing, CancellationToken cancellationToken = default)
+    {
+        if (RejectUpdates || !_items.ContainsKey(listing.Id))
+            return Task.FromResult(false);
+
+        _items[listing.Id] = listing;
+        return Task.FromResult(true);
+    }
+
+    public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_items.Remove(id));
+}
