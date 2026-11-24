@@ -1,4 +1,4 @@
-///using CampusMarket.Features.Reservations.ExpireReservations;
+using CampusMarket.Features.Reservations.ExpireReservations;
 using CampusMarket.Features.Shared;
 
 namespace CampusMarket.Infrastructure;
@@ -34,23 +34,24 @@ public sealed class ReservationExpiryWorker : BackgroundService
         // The first sweep happens after one interval, so it never races with database creation at startup.
         using var timer = new PeriodicTimer(_interval, _timeProvider);
 
-        // while (await timer.WaitForNextTickAsync(stoppingToken))
-        // {
-        //     // try
-        //     // {
-        //     //     using var scope = _scopeFactory.CreateScope();
-        //     //     var handler = scope.ServiceProvider
-        //     //         .GetRequiredService<ICommandHandler<ExpireReservationsCommand, Result<ExpireReservationsResponse>>>();
-        //     //
-        //     //     var result = await handler.HandleAsync(new ExpireReservationsCommand(), stoppingToken);
-        //     //     if (result.IsSuccess && result.Value!.ExpiredCount > 0)
-        //     //         _logger.LogInformation("Expired {Count} overdue reservation(s).", result.Value.ExpiredCount);
-        //     // }
-        //     catch (Exception ex) when (ex is not OperationCanceledException)
-        //     {
-        //         // A failed sweep must not stop the worker; the next tick retries.
-        //         _logger.LogError(ex, "Reservation expiry sweep failed.");
-        //     }
-        // }
+        while (await timer.WaitForNextTickAsync(stoppingToken))
+        {
+            try
+            {
+                // Handlers are scoped (so is the DbContext): a fresh scope per sweep, never a captured one.
+                using var scope = _scopeFactory.CreateScope();
+                var handler = scope.ServiceProvider
+                    .GetRequiredService<ICommandHandler<ExpireReservationsCommand, Result<ExpireReservationsResponse>>>();
+
+                var result = await handler.HandleAsync(new ExpireReservationsCommand(), stoppingToken);
+                if (result.IsSuccess && result.Value!.ExpiredCount > 0)
+                    _logger.LogInformation("Expired {Count} overdue reservation(s).", result.Value.ExpiredCount);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // A failed sweep must not stop the worker; the next tick retries.
+                _logger.LogError(ex, "Reservation expiry sweep failed.");
+            }
+        }
     }
 }
