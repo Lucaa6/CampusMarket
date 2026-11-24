@@ -30,4 +30,12 @@ public static class ProblemResults
             Title = "Conflict",
             Detail = detail
         });
+
+    public static ProblemHttpResult Forbidden(string detail = "You are not allowed to perform this action.") =>
+        TypedResults.Problem(new ProblemDetails
+        {
+            Status = StatusCodes.Status403Forbidden,
+            Title = "Forbidden",
+            Detail = detail
+        });
 }

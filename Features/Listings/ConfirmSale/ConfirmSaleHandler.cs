@@ -20,6 +20,10 @@ public sealed class ConfirmSaleHandler(
         if (listing is null)
             return Result<ConfirmSaleResponse>.NotFound("Listing not found.");
 
+        // Doar vânzătorul anunțului poate confirma vânzarea (regula din README).
+        if (listing.SellerId != command.CurrentUserId)
+            return Result<ConfirmSaleResponse>.Forbidden("Only the seller can confirm the sale of this listing.");
+
         var reservations = await _reservationRepository.GetByListingIdAsync(listing.Id, cancellationToken);
         var activeReservation = reservations.FirstOrDefault(r => r.IsActive(_timeProvider.GetUtcNow()));
 

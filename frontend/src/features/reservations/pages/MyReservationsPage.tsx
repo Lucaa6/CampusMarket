@@ -218,6 +218,9 @@ export function MyReservationsPage() {
 
 function mapActionError(err: unknown): unknown {
     if (err instanceof ApiError) {
+        if (err.status === 403) {
+            return new Error('Nu ai dreptul să faci această acțiune pe rezervarea respectivă.');
+        }
         if (err.status === 409) {
             return new Error(
                 'Acțiunea a intrat în conflict cu o modificare simultană (409). Reîmprospătează pagina.'

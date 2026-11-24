@@ -125,8 +125,8 @@ We divided our code into small, isolated features (slices). Each slice handles e
 | **GET** | `/api/listings` | Search listings (filters + stable paging, page size 1-100) | 400: Invalid page number / size. |
 | **GET** | `/api/listings/{id}` | Get specific listing | 404: Item not found. |
 | **POST** | `/api/listings/{id}/reserve` | Reserve a listing | **409**: Concurrency conflict.<br>**400**: Too many reservations or already sold. |
-| **POST** | `/api/reservations/{id}/cancel` | Cancel reservation | 400: Reservation already expired. |
-| **POST** | `/api/listings/{id}/confirm-sale` | Mark listing as Sold | 400: Item is not reserved. |
+| **POST** | `/api/reservations/{id}/cancel` | Cancel reservation | **403**: Not the buyer who made it.<br>400: Reservation already expired. |
+| **POST** | `/api/listings/{id}/confirm-sale` | Mark listing as Sold | **403**: Not the seller.<br>400: Item is not reserved. |
 | **GET** | `/api/members/{id}/reservations`| View my reservations| 404: Member not found. |
 | **POST** | `/api/listings/price-suggestion`| Get AI suggested price | *Planned (sprint 5-6), not implemented yet.* |
 
@@ -314,6 +314,10 @@ Un task este considerat **Finalizat** doar dacă:
 - [x] **Setup frontend ↔ backend:** `.env` (ignored de git) + `.env.example` versionat cu `VITE_API_BASE_URL=http://localhost:5253/api/v1`.
 - [x] **Proba "Hard Rule" (executabilă):** teste în `tests/CampusMarket.Tests/Infrastructure/ReserveListingConcurrencyTests.cs` care dovedesc ambele linii de apărare — indexul parțial unic (o singură rezervare `Active` per anunț) și tokenul `Version` (al doilea writer cu versiune învechită primește `ConcurrencyConflictException` → 409). Plus un test end-to-end prin `WebApplicationFactory` (`tests/CampusMarket.IntegrationTests`) cu 8 cumpărători simultani → exact 1 succes, restul 409.
 - [x] **Demo:** `demo_concurrency.http` declanșează cursa manual (1× 200, restul 409) pentru prezentare.
+- [x] **Autorizare de ownership pe acțiuni (regulă de domeniu lipsă):** endpointurile cereau doar login, dar nu verificau *cine* ești față de resursă. Acum:
+  - `ConfirmSale` verifică `listing.SellerId == utilizatorul curent` → altfel **403 Forbidden** (doar vânzătorul confirmă vânzarea).
+  - `CancelReservation` verifică `reservation.BuyerId == utilizatorul curent` → altfel **403** (doar cumpărătorul își anulează rezervarea).
+  - Id-ul curent e extras din claim-ul JWT (`sub`/`NameIdentifier`) via `ClaimsPrincipalExtensions.GetMemberId()`; `Result`/`ProblemResults` au acum și `Forbidden` (403). Teste unitare pentru succes + 403 + not-found.
 
 > Notă: testul prin `WebApplicationFactory` nu a putut fi rulat local din cauza unei politici Application Control pe mașina de dezvoltare care blochează DLL-ul `Mvc.Testing`; rulează în CI. Proba la nivel de repository (SQLite real, in-memory) trece local: **120/120 teste verzi**.
 

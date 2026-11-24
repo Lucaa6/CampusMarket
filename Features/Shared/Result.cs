@@ -4,7 +4,8 @@ public enum ErrorType
 {
     Validation,
     NotFound,
-    Conflict
+    Conflict,
+    Forbidden
 }
 
 public sealed record Error(ErrorType Type, string Message)
@@ -12,6 +13,7 @@ public sealed record Error(ErrorType Type, string Message)
     public static Error Validation(string message) => new(ErrorType.Validation, message);
     public static Error NotFound(string message = "Resource not found.") => new(ErrorType.NotFound, message);
     public static Error Conflict(string message) => new(ErrorType.Conflict, message);
+    public static Error Forbidden(string message = "You are not allowed to perform this action.") => new(ErrorType.Forbidden, message);
 }
 
 public sealed class Result<T>
@@ -39,6 +41,7 @@ public sealed class Result<T>
     public static Result<T> Validation(string message) => new(Error.Validation(message));
     public static Result<T> NotFound(string message = "Resource not found.") => new(Error.NotFound(message));
     public static Result<T> Conflict(string message) => new(Error.Conflict(message));
+    public static Result<T> Forbidden(string message = "You are not allowed to perform this action.") => new(Error.Forbidden(message));
 
     public static implicit operator Result<T>(T value) => Success(value);
     public static implicit operator Result<T>(Error error) => Failure(error);

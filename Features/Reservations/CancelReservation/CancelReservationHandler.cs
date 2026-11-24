@@ -19,6 +19,10 @@ public sealed class CancelReservationHandler(
         if (reservation is null)
             return Result<CancelReservationResponse>.NotFound("Reservation not found.");
 
+        // Doar cumpărătorul care a făcut rezervarea o poate anula.
+        if (reservation.BuyerId != command.CurrentUserId)
+            return Result<CancelReservationResponse>.Forbidden("Only the buyer who made this reservation can cancel it.");
+
         var listing = await _listingRepository.GetByIdAsync(reservation.ListingId, cancellationToken);
         if (listing is null)
             return Result<CancelReservationResponse>.NotFound("Listing not found.");
