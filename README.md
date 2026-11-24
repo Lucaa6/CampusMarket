@@ -251,26 +251,17 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
 
 # Sprint Plan & Task Assignments week 9
 
-## Obiectivul Sprintului (Sprint Goal)
-Stabilizarea completă a backend-ului de pe `main` (toate cele 9 slice-uri și regulile de domeniu funcționale fără crash-uri), livrarea unui **frontend funcțional** (Auth + Catalog cu filtrare + Creare anunț cu **SuggestPrice AI live**) și introducerea unui flux strict de **Code Review + CI** înainte de merge în `main`.
-
-> **Punct de plecare:** Se pornește de pe ultimul commit de pe `main`. Niciun cod nou nu se mai împinge direct pe `main` fără Pull Request și review.
-
 ---
 
 ## 1. Frontend — Auth, Pagina Principală & Filtrare + Code Review Gate (Luca)
-*Focus: Baza aplicației web, autentificarea, catalogul de anunțuri cu filtre și procesul de calitate pe Git.*
+*Focus: Baza aplicației web, autentificarea, catalogul de anunțuri cu filtre.*
 
-- [ ] **Proces de Code Review & Quality Gate (Înainte de Push/Merge):**
-  - Activare **Branch Protection** pe `main` (fără direct push, obligatoriu Pull Request cu Approval).
-  - Configurare **GitHub Actions CI** (`.github/workflows/ci.yml`) care rulează automat `dotnet build` + `dotnet test` și build-ul de front la fiecare PR.
-  - Adăugare `.github/pull_request_template.md` și convenție de branch-uri (`fix/...`, `feat/...`).
 - [ ] **Autentificare (Login & Register):**
   - Pagini de **Register** (conectat la `CreateMember`) și **Login** (gestionare sesiune/utilizator curent în aplicație + stare de *logged in* în Navbar).
   - Validări pe formulare și afișarea mesajelor de eroare (`ProblemDetails`) venite din backend.
 - [ ] **Pagina Principală de Anunțuri (Catalog) + Filtrări:**
   - Conectare la `GET /api/listings` cu afișare carduri (titlu, categorie, condiție `New`/`Good`/`Worn`, preț, status).
-  - **Filtrări live:** Filtru pe **categorie**, **interval de preț** (min–max), **condiție** și **căutare după titlu**.
+  - **Filtrări:** Filtru pe **categorie**, **interval de preț** (min–max), **condiție** și **căutare după titlu**.
 - [ ] **Detalii Anunț & Flux Rezervare:**
   - Pagină de detalii (`GetListingById`) + buton de `ReserveListing` cu tratarea explicită a erorii `409 Conflict` (ex: mesaj clar *"Anunțul tocmai a fost rezervat de altcineva"*).
 
@@ -293,13 +284,5 @@ Stabilizarea completă a backend-ului de pe `main` (toate cele 9 slice-uri și r
   - O pagină simplă unde utilizatorul vede rezervările active (cu timpul rămas din cele 48h) și poate da Cancel sau Confirm Sale, pentru a închide ciclul complet al unui anunț la demo.
 
 ---
-
-
-## Definition of Done (DoD)
-Un task este considerat **Finalizat** doar dacă:
-1. Este pe un branch separat și trece automat de CI (`dotnet build` + `dotnet test` + build frontend).
-2. A primit **Approval** prin Pull Request pe GitHub.
-3. A fost verificat end-to-end (fără erori 500 în backend și fără erori în consola browser-ului).
-
 
 
