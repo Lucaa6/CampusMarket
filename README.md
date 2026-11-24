@@ -251,17 +251,26 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
 
 # Sprint Plan & Task Assignments week 9
 
+## Obiectivul Sprintului (Sprint Goal)
+Stabilizarea completă a backend-ului de pe `main` (toate cele 9 slice-uri și regulile de domeniu funcționale fără crash-uri), livrarea unui **frontend funcțional** (Auth + Catalog cu filtrare + Creare anunț cu **SuggestPrice AI live**) și introducerea unui flux strict de **Code Review + CI** înainte de merge în `main`.
+
+> **Punct de plecare:** Se pornește de pe ultimul commit de pe `main`. Niciun cod nou nu se mai împinge direct pe `main` fără Pull Request și review.
+
 ---
 
 ## 1. Frontend — Auth, Pagina Principală & Filtrare + Code Review Gate (Luca)
-*Focus: Baza aplicației web, autentificarea, catalogul de anunțuri cu filtre.*
+*Focus: Baza aplicației web, autentificarea, catalogul de anunțuri cu filtre și procesul de calitate pe Git.*
 
+- [ ] **Proces de Code Review & Quality Gate (Înainte de Push/Merge):**
+  - Activare **Branch Protection** pe `main` (fără direct push, obligatoriu Pull Request cu Approval).
+  - Configurare **GitHub Actions CI** (`.github/workflows/ci.yml`) care rulează automat `dotnet build` + `dotnet test` și build-ul de front la fiecare PR.
+  - Adăugare `.github/pull_request_template.md` și convenție de branch-uri (`fix/...`, `feat/...`).
 - [ ] **Autentificare (Login & Register):**
   - Pagini de **Register** (conectat la `CreateMember`) și **Login** (gestionare sesiune/utilizator curent în aplicație + stare de *logged in* în Navbar).
   - Validări pe formulare și afișarea mesajelor de eroare (`ProblemDetails`) venite din backend.
 - [ ] **Pagina Principală de Anunțuri (Catalog) + Filtrări:**
   - Conectare la `GET /api/listings` cu afișare carduri (titlu, categorie, condiție `New`/`Good`/`Worn`, preț, status).
-  - **Filtrări:** Filtru pe **categorie**, **interval de preț** (min–max), **condiție** și **căutare după titlu**.
+  - **Filtrări live:** Filtru pe **categorie**, **interval de preț** (min–max), **condiție** și **căutare după titlu**.
 - [ ] **Detalii Anunț & Flux Rezervare:**
   - Pagină de detalii (`GetListingById`) + buton de `ReserveListing` cu tratarea explicită a erorii `409 Conflict` (ex: mesaj clar *"Anunțul tocmai a fost rezervat de altcineva"*).
 
@@ -284,5 +293,66 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
   - O pagină simplă unde utilizatorul vede rezervările active (cu timpul rămas din cele 48h) și poate da Cancel sau Confirm Sale, pentru a închide ciclul complet al unui anunț la demo.
 
 ---
+
+
+## 3. Backend — Rezervări, Securitate, Repository-uri & Gestionarea Erorilor (Vlad Bulgarescu)
+*Focus: Fiabilitatea backend-ului: rezervări robuste (inclusiv la concurență), autentificare/autorizare corectă, teste reale pe baza de date și răspunsuri de eroare consecvente.*
+
+- [ ] **Îmbunătățirea sistemului de rezervări** *(prioritate critică — rezervările sunt una dintre cele mai importante funcționalități ale unui marketplace)*:
+  - Verificat și testat:
+    - rezervarea unui anunț disponibil;
+    - imposibilitatea rezervării unui anunț deja rezervat;
+    - anularea unei rezervări;
+    - expirarea automată a rezervărilor;
+    - confirmarea vânzării;
+    - împiedicarea rezervării propriului anunț;
+    - comportamentul când două persoane încearcă simultan să rezerve același anunț;
+    - tranzițiile invalide între stările rezervării.
+  - În special: verificarea dacă operațiile concurente sunt protejate **și în baza de date**, nu doar în codul aplicației.
+- [ ] **Îmbunătățirea autentificării și securității:**
+  - Verificat:
+    - hash-uirea parolelor cu un algoritm adecvat;
+    - verificarea parolei fără stocarea parolei în clar;
+    - expirarea și validarea tokenurilor;
+    - autorizarea operațiilor în funcție de utilizator;
+    - protejarea endpointurilor care modifică anunțuri sau rezervări;
+    - validarea și normalizarea adreselor de email;
+    - protejarea împotriva accesului la resursele altui utilizator.
+  - **Notă importantă:** autentificarea și autorizarea sunt lucruri diferite. Faptul că un utilizator este autentificat nu înseamnă că are dreptul să modifice orice anunț.
+- [ ] **Îmbunătățirea repository-urilor și a bazei de date:**
+  - Raportul de coverage arată acoperire redusă pentru:
+    - `EfListingRepository` – 13,7%;
+    - `EfMemberRepository` – 16,3%;
+    - `EfReservationRepository` – 0%;
+    - `DbContextExtensions` – 21,7%.
+  - Adăugare teste **SQLite reale** pentru:
+    - CRUD complet;
+    - relațiile dintre Member, Listing și Reservation;
+    - constrângerile de integritate;
+    - ștergerea entităților cu relații;
+    - tranzacții;
+    - concurență;
+    - comportamentul când nu există rezultate.
+  - Verificarea faptului că operațiile care modifică mai multe entități sunt tranzacționale.
+- [ ] **Îmbunătățirea validării și gestionării erorilor:**
+  - Comportament consecvent pentru:
+    - ID-uri invalide;
+    - câmpuri obligatorii lipsă;
+    - prețuri negative sau invalide;
+    - email duplicat;
+    - utilizator inexistent;
+    - anunț inexistent;
+    - rezervare expirată;
+    - conflicte de concurență.
+  - API-ul returnează coduri HTTP corecte și mesaje de eroare clare (`ProblemDetails`), **fără** a expune detalii interne sau stack trace-uri.
+
+---
+
+## Definition of Done (DoD)
+Un task este considerat **Finalizat** doar dacă:
+1. Este pe un branch separat și trece automat de CI (`dotnet build` + `dotnet test` + build frontend).
+2. A primit **Approval** prin Pull Request pe GitHub.
+3. A fost verificat end-to-end (fără erori 500 în backend și fără erori în consola browser-ului).
+
 
 
