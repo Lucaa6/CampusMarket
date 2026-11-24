@@ -24,6 +24,9 @@ export function Navbar() {
 
                     {isAuthenticated ? (
                         <>
+              <Link to="/my-reservations" className="font-medium text-gray-700 hover:text-blue-600">
+                Rezervările mele
+              </Link>
               <span className="text-gray-500">
                 Salut, <strong className="text-gray-800">{user?.firstName || user?.email}</strong>
               </span>

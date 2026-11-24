@@ -1,4 +1,4 @@
-@baseUrl = http://localhost:5253
+@baseUrl = http://localhost:5253/api/v1
 @sellerId = 00000000-0000-0000-0000-000000000000
 @buyerId = 00000000-0000-0000-0000-000000000000
 @listingId = 00000000-0000-0000-0000-000000000000
@@ -6,7 +6,7 @@
 
 
 ### 1. Creeaza Vanzator
-POST {{baseUrl}}/api/members
+POST {{baseUrl}}/members
 Content-Type: application/json
 
 {
@@ -16,7 +16,7 @@ Content-Type: application/json
 }
 
 ### 2. Creeaza Cumparator
-POST {{baseUrl}}/api/members
+POST {{baseUrl}}/members
 Content-Type: application/json
 
 {
@@ -26,7 +26,7 @@ Content-Type: application/json
 }
 
 ### 3. Creeaza Anunt
-POST {{baseUrl}}/api/listings
+POST {{baseUrl}}/listings
 Content-Type: application/json
 
 {
@@ -40,10 +40,10 @@ Content-Type: application/json
 }
 
 ### 4. Publica Anuntul (Draft -> Active)
-POST {{baseUrl}}/api/listings/{{listingId}}/publish
+POST {{baseUrl}}/listings/{{listingId}}/publish
 
 ### 5. Rezerva Anuntul
-POST {{baseUrl}}/api/listings/{{listingId}}/reserve
+POST {{baseUrl}}/listings/{{listingId}}/reserve
 Content-Type: application/json
 
 {
@@ -51,10 +51,10 @@ Content-Type: application/json
 }
 
 ### 6. Vezi Rezervarile Cumparatorului
-GET {{baseUrl}}/api/members/{{buyerId}}/reservations
+GET {{baseUrl}}/members/{{buyerId}}/reservations
 
 ### 7. Anuleaza Rezervarea (Anuntul revine in starea Active)
-POST {{baseUrl}}/api/reservations/{{reservationId}}/cancel
+POST {{baseUrl}}/reservations/{{reservationId}}/cancel
 
 ### 8. SAU Confirma Vanzarea (Anuntul devine Sold)
-POST {{baseUrl}}/api/listings/{{listingId}}/confirm-sale
+POST {{baseUrl}}/listings/{{listingId}}/confirm-sale

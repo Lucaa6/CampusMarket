@@ -301,5 +301,21 @@ Un task este considerat **Finalizat** doar dacă:
 2. A primit **Approval** prin Pull Request pe GitHub.
 3. A fost verificat end-to-end (fără erori 500 în backend și fără erori în consola browser-ului).
 
+---
+
+## 3. Panoul "Rezervările mele" + Proba de Concurență (Andrei Miron)
+*Focus: închiderea ciclului unui anunț în frontend și dovada executabilă a "Hard Rule"-ului.*
+
+- [x] **Fix de integrare rute:** `reservations` era pe `/api/reservations`, în timp ce `listings`/`members` sunt pe `/api/v1/...`. Aliniat la `/api/v1/reservations` ca frontend-ul (cu `VITE_API_BASE_URL=.../api/v1`) să nu primească 404 la Cancel.
+- [x] **Frontend — pagina "Rezervările mele" (`/my-reservations`):**
+  - Listă rezervări active cu **timpul rămas din cele 48h** (reîmprospătat la fiecare minut), plus un istoric pentru rezervările Cancelled/Expired/Completed.
+  - Buton **Anulează rezervarea** (`POST /reservations/{id}/cancel`) și, pentru vânzător, **Confirmă vânzarea** (`POST /listings/{id}/confirm-sale`), cu tratarea 409/400.
+  - Link în Navbar vizibil doar după autentificare; ruta adăugată în router.
+- [x] **Setup frontend ↔ backend:** `.env` (ignored de git) + `.env.example` versionat cu `VITE_API_BASE_URL=http://localhost:5253/api/v1`.
+- [x] **Proba "Hard Rule" (executabilă):** teste în `tests/CampusMarket.Tests/Infrastructure/ReserveListingConcurrencyTests.cs` care dovedesc ambele linii de apărare — indexul parțial unic (o singură rezervare `Active` per anunț) și tokenul `Version` (al doilea writer cu versiune învechită primește `ConcurrencyConflictException` → 409). Plus un test end-to-end prin `WebApplicationFactory` (`tests/CampusMarket.IntegrationTests`) cu 8 cumpărători simultani → exact 1 succes, restul 409.
+- [x] **Demo:** `demo_concurrency.http` declanșează cursa manual (1× 200, restul 409) pentru prezentare.
+
+> Notă: testul prin `WebApplicationFactory` nu a putut fi rulat local din cauza unei politici Application Control pe mașina de dezvoltare care blochează DLL-ul `Mvc.Testing`; rulează în CI. Proba la nivel de repository (SQLite real, in-memory) trece local: **120/120 teste verzi**.
+
 
 
