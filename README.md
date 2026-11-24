@@ -271,7 +271,6 @@ Stabilizarea completă a backend-ului de pe `main` (toate cele 9 slice-uri și r
 - [ ] **Pagina Principală de Anunțuri (Catalog) + Filtrări:**
   - Conectare la `GET /api/listings` cu afișare carduri (titlu, categorie, condiție `New`/`Good`/`Worn`, preț, status).
   - **Filtrări live:** Filtru pe **categorie**, **interval de preț** (min–max), **condiție** și **căutare după titlu**.
-  - **Paginare** conectată la parametrii de paging din backend + stări curate de *Loading* și *Empty State*.
 - [ ] **Detalii Anunț & Flux Rezervare:**
   - Pagină de detalii (`GetListingById`) + buton de `ReserveListing` cu tratarea explicită a erorii `409 Conflict` (ex: mesaj clar *"Anunțul tocmai a fost rezervat de altcineva"*).
 
