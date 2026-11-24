@@ -9,13 +9,14 @@ public static class UpdateMemberEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapPut("/{id:guid}", Handle).WithName("UpdateMember").RequireAuthorization();
 
-    private static Results<Ok<UpdateMemberResponse>, NotFound, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
+    private static async Task<Results<Ok<UpdateMemberResponse>, NotFound, BadRequest<ProblemDetails>, Conflict<ProblemDetails>>> Handle(
         Guid id,
         UpdateMemberRequest request,
-        ICommandHandler<UpdateMemberCommand, Result<UpdateMemberResponse>> handler)
+        ICommandHandler<UpdateMemberCommand, Result<UpdateMemberResponse>> handler,
+        CancellationToken cancellationToken)
     {
         var command = new UpdateMemberCommand(id, request.FirstName, request.LastName, request.Email);
-        var result = handler.Handle(command);
+        var result = await handler.HandleAsync(command, cancellationToken);
 
         if (result.IsSuccess)
             return TypedResults.Ok(result.Value!);

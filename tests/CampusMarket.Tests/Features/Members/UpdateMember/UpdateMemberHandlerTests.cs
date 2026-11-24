@@ -1,4 +1,4 @@
-/*using CampusMarket.Domain.Members;
+using CampusMarket.Domain.Members;
 using CampusMarket.Features.Members.UpdateMember;
 using CampusMarket.Features.Shared;
 using CampusMarket.Tests.Builders;
@@ -17,17 +17,15 @@ public sealed class UpdateMemberHandlerTests
     }
 
     [Fact]
-    public void Given_ExistingMember_When_Updating_Then_ReturnsUpdatedMember()
+    public async Task ExistingMember_ReturnsUpdatedProfile()
     {
-        // Arrange
-        var member = MemberBuilder.Create();
-        _repository.Add(member);
-        var command = new UpdateMemberCommand(member.Id, "Maria", "Ionescu", "Maria@Campus.ro");
+        var member = new Member("Ana", "Pop", "ana.pop@campus.ro");
+        await _repository.AddAsync(member);
 
-        // Act
-        var result = _handler.Handle(command);
+        var result = await _handler.HandleAsync(
+            new UpdateMemberCommand(member.Id, "Maria", "Ionescu", "Maria@Campus.ro"),
+            CancellationToken.None);
 
-        // Assert
         result.IsSuccess.Should().BeTrue();
         result.Value.Should().BeEquivalentTo(new
         {
@@ -39,48 +37,39 @@ public sealed class UpdateMemberHandlerTests
     }
 
     [Fact]
-    public void Given_UnknownId_When_Updating_Then_ReturnsNotFoundError()
+    public async Task UnknownMember_ReturnsNotFound()
     {
-        // Arrange
-        var command = new UpdateMemberCommand(Guid.NewGuid(), "Maria", "Ionescu", "maria@campus.ro");
+        var result = await _handler.HandleAsync(
+            new UpdateMemberCommand(Guid.NewGuid(), "Maria", "Ionescu", "maria@campus.ro"),
+            CancellationToken.None);
 
-        // Act
-        var result = _handler.Handle(command);
-
-        // Assert
-        result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(Error.NotFound("Member not found."));
     }
 
     [Fact]
-    public void Given_InvalidEmail_When_Updating_Then_ReturnsValidationError()
+    public async Task InvalidEmail_ReturnsValidationError()
     {
-        // Arrange
-        var member = MemberBuilder.Create();
-        _repository.Add(member);
-        var command = new UpdateMemberCommand(member.Id, "Maria", "Ionescu", "invalid");
+        var member = new Member("Ana", "Pop", "ana.pop@campus.ro");
+        await _repository.AddAsync(member);
 
-        // Act
-        var result = _handler.Handle(command);
+        var result = await _handler.HandleAsync(
+            new UpdateMemberCommand(member.Id, "Maria", "Ionescu", "invalid"),
+            CancellationToken.None);
 
-        // Assert
         result.Error.Should().Be(Error.Validation("A valid email is required."));
     }
 
     [Fact]
-    public void Given_EmailOfAnotherMember_When_Updating_Then_ReturnsConflictError()
+    public async Task EmailUsedByAnotherMember_ReturnsConflict()
     {
-        // Arrange
-        _repository.Add(MemberBuilder.Create(email: "ana@campus.ro"));
-        var other = MemberBuilder.Create(email: "maria@campus.ro");
-        _repository.Add(other);
-        var command = new UpdateMemberCommand(other.Id, "Maria", "Ionescu", "ana@campus.ro");
+        await _repository.AddAsync(new Member("Ana", "Pop", "ana@campus.ro"));
+        var member = new Member("Maria", "Ionescu", "maria@campus.ro");
+        await _repository.AddAsync(member);
 
-        // Act
-        var result = _handler.Handle(command);
+        var result = await _handler.HandleAsync(
+            new UpdateMemberCommand(member.Id, "Maria", "Ionescu", "ANA@campus.ro"),
+            CancellationToken.None);
 
-        // Assert
         result.Error.Should().Be(Error.Conflict("A member with email 'ana@campus.ro' already exists."));
     }
 }
-*/

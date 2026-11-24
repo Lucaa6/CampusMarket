@@ -1,10 +1,14 @@
-﻿namespace CampusMarket.Domain.Members;
+namespace CampusMarket.Domain.Members;
 
 public interface IMemberRepository
 {
-    bool Add(Member member);
-    Member? GetById(Guid id);
-    IReadOnlyList<Member> GetAll();
-    bool Update(Member member);
-    bool Delete(Guid id);   
+    Task<bool> AddAsync(Member member, CancellationToken cancellationToken = default);
+
+    Task<Member?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Member>> GetAllAsync(CancellationToken cancellationToken = default);
+
+    Task<bool> UpdateAsync(Member member, CancellationToken cancellationToken = default);
+
+    Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 }

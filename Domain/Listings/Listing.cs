@@ -8,11 +8,11 @@ public sealed class Listing
 
     public Guid Id { get; private set; }
     public Guid SellerId { get; private set; }
-    public string Title { get; private set; }
-    public string Category { get; private set; }
+    public string Title { get; private set; } = string.Empty;
+    public string Category { get; private set; } = string.Empty;
     public ListingCondition Condition { get; private set; }
     public int AgeInMonths { get; private set; }
-    public Money AskingPrice { get; private set; }
+    public Money AskingPrice { get; private set; } = null!;
     public ListingStatus Status { get; private set; }
     public int Version { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }

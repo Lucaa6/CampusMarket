@@ -1,11 +1,12 @@
 namespace CampusMarket.Features.Shared;
 
-public interface ICommandHandler<in TCommand, out TResult>
+// No in/out variance: Task<TResult> is a class and therefore invariant.
+public interface ICommandHandler<in TCommand, TResult>
 {
-    TResult Handle(TCommand command);
+    Task<TResult> HandleAsync(TCommand command, CancellationToken cancellationToken);
 }
 
-public interface IQueryHandler<in TQuery, out TResult>
+public interface IQueryHandler<in TQuery, TResult>
 {
-    TResult Handle(TQuery query);
+    Task<TResult> HandleAsync(TQuery query, CancellationToken cancellationToken);
 }

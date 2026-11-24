@@ -16,14 +16,14 @@ public sealed class DeleteListingHandlerTests
     }
 
     [Fact]
-    public void Given_ExistingListing_When_Deleting_Then_ReturnsSuccess()
+    public async Task Given_ExistingListing_When_Deleting_Then_ReturnsSuccess()
     {
         // Arrange
         var listing = ListingBuilder.Draft();
-        _repository.Add(listing);
+        await _repository.AddAsync(listing);
 
         // Act
-        var result = _handler.Handle(new DeleteListingCommand(listing.Id));
+        var result = await _handler.HandleAsync(new DeleteListingCommand(listing.Id), CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -31,27 +31,30 @@ public sealed class DeleteListingHandlerTests
     }
 
     [Fact]
-    public void Given_ExistingListing_When_Deleting_Then_ListingIsRemoved()
+    public async Task Given_AlreadyDeletedListing_When_Deleting_Then_ReturnsNotFoundError()
     {
         // Arrange
         var listing = ListingBuilder.Draft();
-        _repository.Add(listing);
+        await _repository.AddAsync(listing);
+        var command = new DeleteListingCommand(listing.Id);
+        await _handler.HandleAsync(command, CancellationToken.None);
 
         // Act
-        _handler.Handle(new DeleteListingCommand(listing.Id));
+        var result = await _handler.HandleAsync(command, CancellationToken.None);
 
         // Assert
-        _repository.GetById(listing.Id).Should().BeNull();
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Be(Error.NotFound("Listing not found."));
     }
 
     [Fact]
-    public void Given_UnknownId_When_Deleting_Then_ReturnsNotFoundError()
+    public async Task Given_UnknownId_When_Deleting_Then_ReturnsNotFoundError()
     {
         // Arrange
-        var command = new DeleteListingCommand(Guid.NewGuid());
+        var command = new DeleteListingCommand(TestIds.Unknown);
 
         // Act
-        var result = _handler.Handle(command);
+        var result = await _handler.HandleAsync(command, CancellationToken.None);
 
         // Assert
         result.IsSuccess.Should().BeFalse();

@@ -16,7 +16,7 @@ public class CreateMemberEndpointTests : IntegrationTestBase
     {
         var command = new CreateMemberCommand("Ana", "Pop", "ana@campus.ro");
 
-        var response = await Client.PostAsJsonAsync("/api/members", command);
+        var response = await Client.PostAsJsonAsync("/api/v1/members", command);
 
         response.StatusCode.Should().Be(HttpStatusCode.Created);
         
@@ -31,7 +31,7 @@ public class CreateMemberEndpointTests : IntegrationTestBase
         
         var command = new CreateMemberCommand("Ana", "Pop", "ana@campus.ro");
 
-        var response = await Client.PostAsJsonAsync("/api/members", command);
+        var response = await Client.PostAsJsonAsync("/api/v1/members", command);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         
@@ -46,7 +46,7 @@ public class CreateMemberEndpointTests : IntegrationTestBase
     {
         var command = new CreateMemberCommand(firstName, lastName, email);
 
-        var response = await Client.PostAsJsonAsync("/api/members", command);
+        var response = await Client.PostAsJsonAsync("/api/v1/members", command);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         

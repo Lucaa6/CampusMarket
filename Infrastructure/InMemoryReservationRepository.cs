@@ -7,52 +7,54 @@ public sealed class InMemoryReservationRepository : IReservationRepository
 {
     private readonly ConcurrentDictionary<Guid, Reservation> _reservations = new();
 
-    public bool Add(Reservation reservation)
+    public Task<bool> AddAsync(Reservation reservation, CancellationToken cancellationToken = default)
     {
-        return _reservations.TryAdd(reservation.Id, reservation);
+        return Task.FromResult(_reservations.TryAdd(reservation.Id, reservation));
     }
 
-    public Reservation? GetById(Guid id)
+    public Task<Reservation?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         _reservations.TryGetValue(id, out var reservation);
-        return reservation;
+        return Task.FromResult(reservation);
     }
 
-    public IReadOnlyList<Reservation> GetByBuyerId(Guid buyerId)
+    public Task<IReadOnlyList<Reservation>> GetByBuyerIdAsync(Guid buyerId, CancellationToken cancellationToken = default)
     {
-        return _reservations.Values
+        IReadOnlyList<Reservation> reservations = _reservations.Values
             .Where(r => r.BuyerId == buyerId)
             .OrderByDescending(r => r.CreatedAt)
             .ToList();
+        return Task.FromResult(reservations);
     }
 
-    public IReadOnlyList<Reservation> GetByListingId(Guid listingId)
+    public Task<IReadOnlyList<Reservation>> GetByListingIdAsync(Guid listingId, CancellationToken cancellationToken = default)
     {
-        return _reservations.Values
+        IReadOnlyList<Reservation> reservations = _reservations.Values
             .Where(r => r.ListingId == listingId)
             .OrderByDescending(r => r.CreatedAt)
             .ToList();
+        return Task.FromResult(reservations);
     }
 
-    public IReadOnlyList<Reservation> GetByStatus(ReservationStatus status)
+    public Task<IReadOnlyList<Reservation>> GetByStatusAsync(ReservationStatus status, CancellationToken cancellationToken = default)
     {
-        return _reservations.Values.Where(r => r.Status == status).ToList();
+        IReadOnlyList<Reservation> reservations = _reservations.Values.Where(r => r.Status == status).ToList();
+        return Task.FromResult(reservations);
     }
 
-    public bool Update(Reservation reservation)
+    public Task<bool> UpdateAsync(Reservation reservation, CancellationToken cancellationToken = default)
     {
         if (!_reservations.ContainsKey(reservation.Id))
         {
-            return false;
+            return Task.FromResult(false);
         }
 
         _reservations[reservation.Id] = reservation;
-        return true;
+        return Task.FromResult(true);
     }
 
-    public bool Delete(Guid id)
+    public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return _reservations.TryRemove(id, out _);
+        return Task.FromResult(_reservations.TryRemove(id, out _));
     }
 }
-

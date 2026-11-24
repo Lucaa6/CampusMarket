@@ -7,49 +7,57 @@ public sealed class InMemoryListingRepository : IListingRepository
 {
     private readonly ConcurrentDictionary<Guid, Listing> _listings = new();
 
-    public bool Add(Listing listing)
+    public Task<bool> AddAsync(Listing listing, CancellationToken cancellationToken = default)
     {
-        return _listings.TryAdd(listing.Id, listing);
+        return Task.FromResult(_listings.TryAdd(listing.Id, listing));
     }
 
-    public Listing? GetById(Guid id)
+    public Task<Listing?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         _listings.TryGetValue(id, out var listing);
-        return listing;
+        return Task.FromResult(listing);
     }
 
-    public IReadOnlyList<Listing> GetAll(string? category = null, ListingStatus? status = null, string? searchTerm = null,ListingCondition? condition = null, int pageNumber = 1, int pageSize = 10)
+    public Task<IReadOnlyList<Listing>> GetAllAsync(
+        string? category = null,
+        ListingStatus? status = null,
+        string? searchTerm = null,
+        ListingCondition? condition = null,
+        int pageNumber = 1,
+        int pageSize = 10,
+        CancellationToken cancellationToken = default)
     {
         var query = _listings.Values.AsEnumerable();
-    
-        if (!string.IsNullOrWhiteSpace(category)) 
+
+        if (!string.IsNullOrWhiteSpace(category))
             query = query.Where(l => l.Category.Equals(category, StringComparison.OrdinalIgnoreCase));
-        
-        if (status.HasValue) 
+
+        if (status.HasValue)
             query = query.Where(l => l.Status == status.Value);
-        
-        if (!string.IsNullOrWhiteSpace(searchTerm)) 
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
             query = query.Where(l => l.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
-        
+
         if (condition.HasValue)
             query = query.Where(l => l.Condition == condition.Value);
 
-        return query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
+        IReadOnlyList<Listing> page = query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
+        return Task.FromResult(page);
     }
 
-    public bool Update(Listing listing)
+    public Task<bool> UpdateAsync(Listing listing, CancellationToken cancellationToken = default)
     {
         if (!_listings.ContainsKey(listing.Id))
         {
-            return false;
+            return Task.FromResult(false);
         }
 
         _listings[listing.Id] = listing;
-        return true;
+        return Task.FromResult(true);
     }
 
-    public bool Delete(Guid id)
+    public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return _listings.TryRemove(id, out _);
+        return Task.FromResult(_listings.TryRemove(id, out _));
     }
 }

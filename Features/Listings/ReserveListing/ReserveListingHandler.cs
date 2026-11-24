@@ -6,32 +6,24 @@ using CampusMarket.Features.Shared;
 
 namespace CampusMarket.Features.Listings.ReserveListing;
 
-public sealed class ReserveListingHandler : ICommandHandler<ReserveListingCommand, Result<ReserveListingResponse>>
+public sealed class ReserveListingHandler(
+    IListingRepository listingRepository,
+    IMemberRepository memberRepository,
+    IReservationRepository reservationRepository,
+    TimeProvider timeProvider) : ICommandHandler<ReserveListingCommand, Result<ReserveListingResponse>>
 {
-    private readonly IListingRepository _listingRepository;
-    private readonly IMemberRepository _memberRepository;
-    private readonly IReservationRepository _reservationRepository;
-    private readonly TimeProvider _timeProvider;
+    private readonly IListingRepository _listingRepository = listingRepository;
+    private readonly IMemberRepository _memberRepository = memberRepository;
+    private readonly IReservationRepository _reservationRepository = reservationRepository;
+    private readonly TimeProvider _timeProvider = timeProvider;
 
-    public ReserveListingHandler(
-        IListingRepository listingRepository,
-        IMemberRepository memberRepository,
-        IReservationRepository reservationRepository,
-        TimeProvider timeProvider)
+    public async Task<Result<ReserveListingResponse>> HandleAsync(ReserveListingCommand command, CancellationToken cancellationToken)
     {
-        _listingRepository = listingRepository;
-        _memberRepository = memberRepository;
-        _reservationRepository = reservationRepository;
-        _timeProvider = timeProvider;
-    }
-
-    public Result<ReserveListingResponse> Handle(ReserveListingCommand command)
-    {
-        var listing = _listingRepository.GetById(command.ListingId);
+        var listing = await _listingRepository.GetByIdAsync(command.ListingId, cancellationToken);
         if (listing is null)
             return Result<ReserveListingResponse>.NotFound("Listing not found.");
 
-        var buyer = _memberRepository.GetById(command.BuyerId);
+        var buyer = await _memberRepository.GetByIdAsync(command.BuyerId, cancellationToken);
         if (buyer is null)
             return Result<ReserveListingResponse>.NotFound("Buyer not found.");
 
@@ -39,7 +31,7 @@ public sealed class ReserveListingHandler : ICommandHandler<ReserveListingComman
 
         try
         {
-            ReleaseOverdueReservations(listing, now);
+            await ReleaseOverdueReservationsAsync(listing, now, cancellationToken);
 
             Reservation reservation;
             try
@@ -57,9 +49,9 @@ public sealed class ReserveListingHandler : ICommandHandler<ReserveListingComman
 
             // Version is a concurrency token on Listing and the database allows a single active
             // reservation per listing: the loser of a race gets ConcurrencyConflictException -> 409.
-            _listingRepository.Update(listing);
-            _memberRepository.Update(buyer);
-            _reservationRepository.Add(reservation);
+            await _listingRepository.UpdateAsync(listing, cancellationToken);
+            await _memberRepository.UpdateAsync(buyer, cancellationToken);
+            await _reservationRepository.AddAsync(reservation, cancellationToken);
 
             return Result<ReserveListingResponse>.Success(ReserveListingResponse.From(reservation));
         }
@@ -70,16 +62,16 @@ public sealed class ReserveListingHandler : ICommandHandler<ReserveListingComman
     }
 
     // A reservation whose 48h window passed must not keep the listing blocked until a background job runs.
-    private void ReleaseOverdueReservations(Listing listing, DateTimeOffset now)
+    private async Task ReleaseOverdueReservationsAsync(Listing listing, DateTimeOffset now, CancellationToken cancellationToken)
     {
         if (listing.Status != ListingStatus.Reserved)
             return;
 
         var released = ReservationExpiry.ExpireOverdue(
-            listing, _reservationRepository.GetByListingId(listing.Id), now);
+            listing, await _reservationRepository.GetByListingIdAsync(listing.Id, cancellationToken), now);
 
         // Persisted on its own, before the new reservation is inserted.
         if (released > 0)
-            _listingRepository.Update(listing);
+            await _listingRepository.UpdateAsync(listing, cancellationToken);
     }
 }

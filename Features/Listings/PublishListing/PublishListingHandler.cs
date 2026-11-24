@@ -4,15 +4,13 @@ using CampusMarket.Features.Shared;
 
 namespace CampusMarket.Features.Listings.PublishListing;
 
-public sealed class PublishListingHandler : ICommandHandler<PublishListingCommand, Result<PublishListingResponse>>
+public sealed class PublishListingHandler(IListingRepository repository) : ICommandHandler<PublishListingCommand, Result<PublishListingResponse>>
 {
-    private readonly IListingRepository _repository;
+    private readonly IListingRepository _repository = repository;
 
-    public PublishListingHandler(IListingRepository repository) => _repository = repository;
-
-    public Result<PublishListingResponse> Handle(PublishListingCommand command)
+    public async Task<Result<PublishListingResponse>> HandleAsync(PublishListingCommand command, CancellationToken cancellationToken)
     {
-        var listing = _repository.GetById(command.Id);
+        var listing = await _repository.GetByIdAsync(command.Id, cancellationToken);
         if (listing is null)
             return Result<PublishListingResponse>.NotFound("Listing not found.");
 
@@ -27,7 +25,7 @@ public sealed class PublishListingHandler : ICommandHandler<PublishListingComman
 
         try
         {
-            if (!_repository.Update(listing))
+            if (!await _repository.UpdateAsync(listing, cancellationToken))
                 return Result<PublishListingResponse>.NotFound("Listing was deleted.");
         }
         catch (ConcurrencyConflictException ex)
@@ -38,4 +36,3 @@ public sealed class PublishListingHandler : ICommandHandler<PublishListingComman
         return Result<PublishListingResponse>.Success(PublishListingResponse.From(listing));
     }
 }
-

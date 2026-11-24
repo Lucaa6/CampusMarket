@@ -9,11 +9,12 @@ public static class MembersEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/", Handle).WithName("GetMembers");
 
-    private static Results<Ok<GetMembersResponse>, BadRequest<ProblemDetails>> Handle(
+    private static async Task<Results<Ok<GetMembersResponse>, BadRequest<ProblemDetails>>> Handle(
         [AsParameters] GetMembersRequest request,
-        IQueryHandler<GetMembersQuery, Result<GetMembersResponse>> handler)
+        IQueryHandler<GetMembersQuery, Result<GetMembersResponse>> handler,
+        CancellationToken cancellationToken)
     {
-        var result = handler.Handle(new GetMembersQuery(request.Email));
+        var result = await handler.HandleAsync(new GetMembersQuery(request.Email), cancellationToken);
 
         return result.IsSuccess
             ? TypedResults.Ok(result.Value!)

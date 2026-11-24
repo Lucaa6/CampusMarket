@@ -9,11 +9,12 @@ public static class ListingByIdEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/{id:guid}", Handle).WithName("GetListingById");
 
-    private static Results<Ok<GetListingByIdResponse>, NotFound<ProblemDetails>> Handle(
+    private static async Task<Results<Ok<GetListingByIdResponse>, NotFound<ProblemDetails>>> Handle(
         Guid id,
-        IQueryHandler<GetListingByIdQuery, Result<GetListingByIdResponse>> handler)
+        IQueryHandler<GetListingByIdQuery, Result<GetListingByIdResponse>> handler,
+        CancellationToken cancellationToken)
     {
-        var result = handler.Handle(new GetListingByIdQuery(id));
+        var result = await handler.HandleAsync(new GetListingByIdQuery(id), cancellationToken);
 
         return result.IsSuccess
             ? TypedResults.Ok(result.Value!)

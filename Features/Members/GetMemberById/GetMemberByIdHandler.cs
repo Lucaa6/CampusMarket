@@ -3,18 +3,13 @@ using CampusMarket.Features.Shared;
 
 namespace CampusMarket.Features.Members.GetMemberById;
 
-public sealed class GetMemberByIdHandler : IQueryHandler<GetMemberByIdQuery, Result<GetMemberByIdResponse>>
+public sealed class GetMemberByIdHandler(IMemberRepository repository) : IQueryHandler<GetMemberByIdQuery, Result<GetMemberByIdResponse>>
 {
-    private readonly IMemberRepository _repository;
+    private readonly IMemberRepository _repository = repository;
 
-    public GetMemberByIdHandler(IMemberRepository repository)
+    public async Task<Result<GetMemberByIdResponse>> HandleAsync(GetMemberByIdQuery query, CancellationToken cancellationToken)
     {
-        _repository = repository;
-    }
-
-    public Result<GetMemberByIdResponse> Handle(GetMemberByIdQuery query)
-    {
-        var member = _repository.GetById(query.Id);
+        var member = await _repository.GetByIdAsync(query.Id, cancellationToken);
         if (member is null)
             return Result<GetMemberByIdResponse>.NotFound("Member not found.");
 

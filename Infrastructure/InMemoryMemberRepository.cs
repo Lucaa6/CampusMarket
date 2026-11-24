@@ -7,34 +7,36 @@ public sealed class InMemoryMemberRepository : IMemberRepository
 {
     private readonly ConcurrentDictionary<Guid, Member> _members = new();
 
-    public bool Add(Member member)
+    public Task<bool> AddAsync(Member member, CancellationToken cancellationToken = default)
     {
-        return _members.TryAdd(member.Id, member);
+        return Task.FromResult(_members.TryAdd(member.Id, member));
     }
 
-    public Member? GetById(Guid id)
+    public Task<Member?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         _members.TryGetValue(id, out var member);
-        return member;
+        return Task.FromResult(member);
     }
 
-    public IReadOnlyList<Member> GetAll()
+    public Task<IReadOnlyList<Member>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        return _members.Values.ToList();
+        IReadOnlyList<Member> members = _members.Values.ToList();
+        return Task.FromResult(members);
     }
 
-    public bool Update(Member member)
+    public Task<bool> UpdateAsync(Member member, CancellationToken cancellationToken = default)
     {
         if (!_members.ContainsKey(member.Id))
         {
-            return false;
+            return Task.FromResult(false);
         }
+
         _members[member.Id] = member;
-        return true;
+        return Task.FromResult(true);
     }
 
-    public bool Delete(Guid id)
+    public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return _members.TryRemove(id, out _);
+        return Task.FromResult(_members.TryRemove(id, out _));
     }
 }

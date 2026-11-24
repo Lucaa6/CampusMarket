@@ -19,6 +19,7 @@ public class CreateListingEndpointTests : IntegrationTestBase
     {
         var member = new Member("Ion", "Popescu", "ion@campus.ro", null);
         await SeedAsync(member);
+        AuthenticateAs(member.Id);
 
         // Folosim CreateListingRequest, exact cum asteapta endpoint-ul
         var cerereApi = new {
@@ -31,7 +32,7 @@ public class CreateListingEndpointTests : IntegrationTestBase
             currency = "RON"
         };
 
-        var response = await Client.PostAsJsonAsync("/api/listings", cerereApi);
+        var response = await Client.PostAsJsonAsync("/api/v1/listings", cerereApi);
 
         // Citim raspunsul in caz de eroare
         var errorDetails = await response.Content.ReadAsStringAsync();
@@ -50,6 +51,7 @@ public class CreateListingEndpointTests : IntegrationTestBase
     {
         var member = new Member("Ion", "Popescu", "ion2@campus.ro", null);
         await SeedAsync(member);
+        AuthenticateAs(member.Id);
 
         // Folosim CreateListingRequest
         var cerereApi = new CreateListingRequest(
@@ -62,7 +64,7 @@ public class CreateListingEndpointTests : IntegrationTestBase
             Currency: "RON"
         );
 
-        var response = await Client.PostAsJsonAsync("/api/listings", cerereApi);
+        var response = await Client.PostAsJsonAsync("/api/v1/listings", cerereApi);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         

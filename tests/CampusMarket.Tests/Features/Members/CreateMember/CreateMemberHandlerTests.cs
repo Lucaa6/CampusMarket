@@ -1,4 +1,4 @@
-/*using CampusMarket.Domain.Members;
+using CampusMarket.Domain.Members;
 using CampusMarket.Features.Members.CreateMember;
 using CampusMarket.Features.Shared;
 using CampusMarket.Tests.Fakes;
@@ -16,71 +16,68 @@ public sealed class CreateMemberHandlerTests
     }
 
     [Fact]
-    public void Given_ValidCommand_When_Handling_Then_ReturnsNormalizedMember()
+    public async Task ValidCommand_ReturnsNormalizedMemberAndStoresIt()
     {
-        // Arrange
-        var command = new CreateMemberCommand(" Ana ", " Pop ", "Ana@Campus.ro");
+        var result = await _handler.HandleAsync(
+            new CreateMemberCommand(" Ana ", " Pop ", "Ana@Campus.ro", "StrongPassword1!"),
+            CancellationToken.None);
 
-        // Act
-        var result = _handler.Handle(command);
-
-        // Assert
         result.IsSuccess.Should().BeTrue();
-        result.Value.Should().BeEquivalentTo(new { FirstName = "Ana", LastName = "Pop", Email = "ana@campus.ro" });
+        result.Value.Should().BeEquivalentTo(new
+        {
+            FirstName = "Ana",
+            LastName = "Pop",
+            Email = "ana@campus.ro"
+        });
+        (await _repository.GetByIdAsync(result.Value!.Id)).Should().NotBeNull();
     }
 
     [Fact]
-    public void Given_ValidCommand_When_Handling_Then_MemberIsStored()
+    public async Task InvalidEmail_ReturnsValidationError()
     {
-        // Arrange
-        var command = new CreateMemberCommand("Ana", "Pop", "ana@campus.ro");
+        var result = await _handler.HandleAsync(
+            new CreateMemberCommand("Ana", "Pop", "invalid", "StrongPassword1!"),
+            CancellationToken.None);
 
-        // Act
-        var result = _handler.Handle(command);
-
-        // Assert
-        _repository.GetById(result.Value!.Id).Should().NotBeNull();
-    }
-
-    [Fact]
-    public void Given_InvalidEmail_When_Handling_Then_ReturnsValidationError()
-    {
-        // Arrange
-        var command = new CreateMemberCommand("Ana", "Pop", "invalid");
-
-        // Act
-        var result = _handler.Handle(command);
-
-        // Assert
-        result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(Error.Validation("A valid email is required."));
     }
 
     [Fact]
-    public void Given_EmailAlreadyUsed_When_Handling_Then_ReturnsConflictError()
+    public async Task DuplicateEmail_ReturnsConflict()
     {
-        // Arrange
-        _handler.Handle(new CreateMemberCommand("Ana", "Pop", "ana@campus.ro"));
+        await _handler.HandleAsync(
+            new CreateMemberCommand("Ana", "Pop", "ana@campus.ro", "StrongPassword1!"),
+            CancellationToken.None);
 
-        // Act
-        var result = _handler.Handle(new CreateMemberCommand("Maria", "Ionescu", "ana@campus.ro"));
+        var result = await _handler.HandleAsync(
+            new CreateMemberCommand("Maria", "Ionescu", "ANA@campus.ro", "StrongPassword1!"),
+            CancellationToken.None);
 
-        // Assert
-        result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(Error.Conflict("A member with email 'ana@campus.ro' already exists."));
     }
 
     [Fact]
-    public void Given_RepositoryRejectsAdd_When_Handling_Then_ReturnsConflictError()
+    public async Task RepositoryInfrastructureFailure_IsNotConvertedToConflict()
     {
-        // Arrange
+        _repository.AddException = new InvalidOperationException("Database is unavailable.");
+
+        var act = () => _handler.HandleAsync(
+            new CreateMemberCommand("Ana", "Pop", "ana@campus.ro", "StrongPassword1!"),
+            CancellationToken.None);
+
+        await act.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("Database is unavailable.");
+    }
+
+    [Fact]
+    public async Task RepositoryRejectingInsert_ReturnsConflict()
+    {
         _repository.RejectAdds = true;
 
-        // Act
-        var result = _handler.Handle(new CreateMemberCommand("Ana", "Pop", "ana@campus.ro"));
+        var result = await _handler.HandleAsync(
+            new CreateMemberCommand("Ana", "Pop", "ana@campus.ro", "StrongPassword1!"),
+            CancellationToken.None);
 
-        // Assert
         result.Error.Should().Be(Error.Conflict("A member with this Id already exists."));
     }
 }
-*/

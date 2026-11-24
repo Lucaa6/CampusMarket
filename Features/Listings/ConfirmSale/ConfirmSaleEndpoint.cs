@@ -9,11 +9,12 @@ public static class ConfirmSaleEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapPost("/{id:guid}/confirm-sale", Handle).WithName("ConfirmSale").RequireAuthorization();
 
-    private static Results<Ok<ConfirmSaleResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
+    private static async Task<Results<Ok<ConfirmSaleResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>>> Handle(
         Guid id,
-        ICommandHandler<ConfirmSaleCommand, Result<ConfirmSaleResponse>> handler)
+        ICommandHandler<ConfirmSaleCommand, Result<ConfirmSaleResponse>> handler,
+        CancellationToken cancellationToken)
     {
-        var result = handler.Handle(new ConfirmSaleCommand(id));
+        var result = await handler.HandleAsync(new ConfirmSaleCommand(id), cancellationToken);
 
         if (result.IsSuccess)
             return TypedResults.Ok(result.Value!);

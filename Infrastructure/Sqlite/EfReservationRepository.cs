@@ -9,70 +9,78 @@ public sealed class EfReservationRepository : IReservationRepository
 
     public EfReservationRepository(AppDbContext db) => _db = db;
 
-    public bool Add(Reservation reservation)
+    public async Task<bool> AddAsync(Reservation reservation, CancellationToken cancellationToken = default)
     {
-        if (_db.Reservations.Any(r => r.Id == reservation.Id))
+        if (await _db.Reservations.AnyAsync(r => r.Id == reservation.Id, cancellationToken))
             return false;
 
-        _db.Reservations.Add(reservation);
-        _db.SaveChangesOrConflict();
+        await _db.Reservations.AddAsync(reservation, cancellationToken);
+        await _db.SaveChangesOrConflictAsync(cancellationToken);
         return true;
     }
 
-    public Reservation? GetById(Guid id)
+    public Task<Reservation?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return _db.Reservations.FirstOrDefault(r => r.Id == id);
+        return _db.Reservations.FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
     }
 
-    public IReadOnlyList<Reservation> GetByBuyerId(Guid buyerId)
+    public async Task<IReadOnlyList<Reservation>> GetByBuyerIdAsync(
+        Guid buyerId, CancellationToken cancellationToken = default)
     {
-        // The SQLite provider cannot ORDER BY a DateTimeOffset column, so sort after loading.
-        return _db.Reservations
-            .Where(r => r.BuyerId == buyerId)
-            .ToList()
+        // SQLite cannot ORDER BY DateTimeOffset; sort after materializing.
+        return (await _db.Reservations
+                .Where(r => r.BuyerId == buyerId)
+                .ToListAsync(cancellationToken))
             .OrderByDescending(r => r.CreatedAt)
             .ToList();
     }
 
-    public IReadOnlyList<Reservation> GetByListingId(Guid listingId)
+    public async Task<IReadOnlyList<Reservation>> GetByListingIdAsync(
+        Guid listingId, CancellationToken cancellationToken = default)
     {
-        return _db.Reservations
-            .Where(r => r.ListingId == listingId)
-            .ToList()
+        return (await _db.Reservations
+                .Where(r => r.ListingId == listingId)
+                .ToListAsync(cancellationToken))
             .OrderByDescending(r => r.CreatedAt)
             .ToList();
     }
 
-    public IReadOnlyList<Reservation> GetByStatus(ReservationStatus status)
+    public Task<IReadOnlyList<Reservation>> GetByStatusAsync(
+        ReservationStatus status, CancellationToken cancellationToken = default)
     {
-        return _db.Reservations
+        return GetByStatusCoreAsync(status, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<Reservation>> GetByStatusCoreAsync(
+        ReservationStatus status, CancellationToken cancellationToken)
+    {
+        return await _db.Reservations
             .Where(r => r.Status == status)
-            .ToList();
+            .ToListAsync(cancellationToken);
     }
 
-    public bool Update(Reservation reservation)
+    public async Task<bool> UpdateAsync(Reservation reservation, CancellationToken cancellationToken = default)
     {
         if (_db.Entry(reservation).State == EntityState.Detached)
         {
-            if (!_db.Reservations.Any(r => r.Id == reservation.Id))
+            if (!await _db.Reservations.AnyAsync(r => r.Id == reservation.Id, cancellationToken))
                 return false;
 
             _db.Reservations.Update(reservation);
         }
 
-        _db.SaveChangesOrConflict();
+        await _db.SaveChangesOrConflictAsync(cancellationToken);
         return true;
     }
 
-    public bool Delete(Guid id)
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var existing = _db.Reservations.Find(id);
+        var existing = await _db.Reservations.FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
         if (existing is null)
             return false;
 
         _db.Reservations.Remove(existing);
-        _db.SaveChangesOrConflict();
+        await _db.SaveChangesOrConflictAsync(cancellationToken);
         return true;
     }
 }
-

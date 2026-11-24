@@ -10,7 +10,7 @@ public static class ListingBuilder
         string category = "Books",
         DateTimeOffset? createdAt = null) =>
         new(
-            sellerId ?? Guid.NewGuid(),
+            sellerId ?? TestIds.Seller,
             title,
             category,
             ListingCondition.Good,
@@ -28,7 +28,7 @@ public static class ListingBuilder
     public static Listing Reserved(Guid? sellerId = null, string category = "Books", DateTimeOffset? createdAt = null)
     {
         var listing = Active(sellerId, category, createdAt);
-        listing.MarkAsReserved(Guid.NewGuid());
+        listing.MarkAsReserved(TestIds.Buyer);
         return listing;
     }
 

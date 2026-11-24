@@ -2,12 +2,17 @@ namespace CampusMarket.Domain.Reservations;
 
 public interface IReservationRepository
 {
-    bool Add(Reservation reservation);
-    Reservation? GetById(Guid id);
-    IReadOnlyList<Reservation> GetByBuyerId(Guid buyerId);
-    IReadOnlyList<Reservation> GetByListingId(Guid listingId);
-    IReadOnlyList<Reservation> GetByStatus(ReservationStatus status);
-    bool Update(Reservation reservation);
-    bool Delete(Guid id);
-}
+    Task<bool> AddAsync(Reservation reservation, CancellationToken cancellationToken = default);
 
+    Task<Reservation?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Reservation>> GetByBuyerIdAsync(Guid buyerId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Reservation>> GetByListingIdAsync(Guid listingId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Reservation>> GetByStatusAsync(ReservationStatus status, CancellationToken cancellationToken = default);
+
+    Task<bool> UpdateAsync(Reservation reservation, CancellationToken cancellationToken = default);
+
+    Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
+}

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using CampusMarket.Infrastructure.Sqlite;
 
@@ -17,6 +18,14 @@ public sealed class CampusMarketFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["Jwt:Secret"] = IntegrationTestBase.JwtSecret,
+                ["Jwt:Issuer"] = IntegrationTestBase.JwtIssuer,
+                ["Jwt:Audience"] = IntegrationTestBase.JwtAudience,
+                ["Jwt:ExpiryMinutes"] = "60"
+            }));
 
         builder.ConfigureServices(services =>
         {

@@ -9,10 +9,11 @@ public static class UpdateListingEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapPut("/{id:guid}", Handle).WithName("UpdateListing").RequireAuthorization();
 
-    private static Results<Ok<UpdateListingResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
+    private static async Task<Results<Ok<UpdateListingResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>>> Handle(
         Guid id,
         UpdateListingRequest request,
-        ICommandHandler<UpdateListingCommand, Result<UpdateListingResponse>> handler)
+        ICommandHandler<UpdateListingCommand, Result<UpdateListingResponse>> handler,
+        CancellationToken cancellationToken)
     {
         var command = new UpdateListingCommand(
             id,
@@ -23,7 +24,7 @@ public static class UpdateListingEndpoint
             request.Price,
             request.Currency);
 
-        var result = handler.Handle(command);
+        var result = await handler.HandleAsync(command, cancellationToken);
 
         if (result.IsSuccess)
             return TypedResults.Ok(result.Value!);

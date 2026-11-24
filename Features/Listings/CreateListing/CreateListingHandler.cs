@@ -4,20 +4,16 @@ using CampusMarket.Features.Shared;
 
 namespace CampusMarket.Features.Listings.CreateListing;
 
-public sealed class CreateListingHandler : ICommandHandler<CreateListingCommand, Result<CreateListingResponse>>
+public sealed class CreateListingHandler(
+    IListingRepository repository,
+    IMemberRepository members,
+    TimeProvider timeProvider) : ICommandHandler<CreateListingCommand, Result<CreateListingResponse>>
 {
-    private readonly IListingRepository _repository;
-    private readonly IMemberRepository _members;
-    private readonly TimeProvider _timeProvider;
+    private readonly IListingRepository _repository = repository;
+    private readonly IMemberRepository _members = members;
+    private readonly TimeProvider _timeProvider = timeProvider;
 
-    public CreateListingHandler(IListingRepository repository, IMemberRepository members, TimeProvider timeProvider)
-    {
-        _repository = repository;
-        _members = members;
-        _timeProvider = timeProvider;
-    }
-
-    public Result<CreateListingResponse> Handle(CreateListingCommand command)
+    public async Task<Result<CreateListingResponse>> HandleAsync(CreateListingCommand command, CancellationToken cancellationToken)
     {
         Listing listing;
         try
@@ -36,10 +32,10 @@ public sealed class CreateListingHandler : ICommandHandler<CreateListingCommand,
             return Result<CreateListingResponse>.Validation(ex.Message);
         }
 
-        if (_members.GetById(command.SellerId) is null)
+        if (await _members.GetByIdAsync(command.SellerId, cancellationToken) is null)
             return Result<CreateListingResponse>.Validation("Seller not found.");
 
-        if (!_repository.Add(listing))
+        if (!await _repository.AddAsync(listing, cancellationToken))
             return Result<CreateListingResponse>.Conflict("A listing with this Id already exists.");
 
         return Result<CreateListingResponse>.Success(CreateListingResponse.From(listing));

@@ -1,4 +1,4 @@
-﻿using CampusMarket.Domain.Members;
+using CampusMarket.Domain.Members;
 using CampusMarket.Features.Shared;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
@@ -8,21 +8,15 @@ using System.Text;
 
 namespace CampusMarket.Features.Members.Login;
 
-public sealed class LoginHandler : ICommandHandler<LoginCommand, Result<LoginResponse>>
+public sealed class LoginHandler(IMemberRepository members, IConfiguration config) : ICommandHandler<LoginCommand, Result<LoginResponse>>
 {
-    private readonly IMemberRepository _members;
-    private readonly IConfiguration _config;
+    private readonly IMemberRepository _members = members;
+    private readonly IConfiguration _config = config;
 
-    public LoginHandler(IMemberRepository members, IConfiguration config)
-    {
-        _members = members;
-        _config = config;
-    }
-
-    public Result<LoginResponse> Handle(LoginCommand command)
+    public async Task<Result<LoginResponse>> HandleAsync(LoginCommand command, CancellationToken cancellationToken)
     {
         var email = command.Email.Trim().ToLowerInvariant();
-        var member = _members.GetAll().FirstOrDefault(m => m.Email == email);
+        var member = (await _members.GetAllAsync(cancellationToken)).FirstOrDefault(m => m.Email == email);
 
         // Validare 1: Membrul există? / Validare 2: Parola (hash-ul) se potrivește?
         if (member is null || !BCrypt.Net.BCrypt.Verify(command.Password, member.PasswordHash))

@@ -9,9 +9,10 @@ public static class CreateListingEndpoint
     public static void Map(RouteGroupBuilder group) =>
         group.MapPost("/", Handle).WithName("CreateListing").RequireAuthorization();
     
-    private static Results<Created<CreateListingResponse>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>> Handle(
+    private static async Task<Results<Created<CreateListingResponse>, BadRequest<ProblemDetails>, Conflict<ProblemDetails>>> Handle(
         [FromBody] CreateListingRequest request, 
-        [FromServices] ICommandHandler<CreateListingCommand, Result<CreateListingResponse>> handler)
+        [FromServices] ICommandHandler<CreateListingCommand, Result<CreateListingResponse>> handler,
+        CancellationToken cancellationToken)
     {
         var command = new CreateListingCommand(
             request.SellerId,
@@ -22,7 +23,7 @@ public static class CreateListingEndpoint
             request.Price,
             request.Currency);
 
-        var result = handler.Handle(command);
+        var result = await handler.HandleAsync(command, cancellationToken);
 
         if (result.IsSuccess)
             return TypedResults.Created($"/api/listings/{result.Value!.Id}", result.Value);

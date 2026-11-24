@@ -24,7 +24,7 @@ public class SuggestedPriceEndpointTests : IClassFixture<WebApplicationFactory<P
     {
         // Apelăm endpoint-ul fix cum ar face-o interfața (Swagger)
         var response = await _client.GetFromJsonAsync<PriceResponse>(
-            $"/api/listings/suggest-price?category=Test&condition={condition}&originalPrice={originalPrice}");
+            $"/api/v1/listings/suggest-price?category=Test&condition={condition}&originalPrice={originalPrice}");
 
         // Verificăm dacă prețul sugerat de AI-ul tău este corect
         Assert.NotNull(response);

@@ -18,15 +18,17 @@ public sealed class DuplicateEmailExceptionTests
     }
 
     [Fact]
-    public void Given_DuplicateEmailException_When_Inspecting_Then_IsInvalidOperationException()
+    public void Given_DuplicateEmailException_When_Inspecting_Then_IsRegistrationConflictButNotInfrastructureFailure()
     {
         // Arrange
         var exception = new DuplicateEmailException("ana@campus.ro");
 
         // Act
-        var isInvalidOperation = exception is InvalidOperationException;
+        var isRegistrationConflict = exception is MemberRegistrationConflictException;
+        var isInvalidOperation = typeof(InvalidOperationException).IsAssignableFrom(exception.GetType());
 
         // Assert
-        isInvalidOperation.Should().BeTrue();
+        isRegistrationConflict.Should().BeTrue();
+        isInvalidOperation.Should().BeFalse();
     }
 }

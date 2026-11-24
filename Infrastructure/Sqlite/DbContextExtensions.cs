@@ -30,4 +30,22 @@ internal static class DbContextExtensions
             throw new ConcurrencyConflictException(ex);
         }
     }
+    public static async Task SaveChangesOrConflictAsync(
+        this DbContext db,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new ConcurrencyConflictException(ex);
+        }
+        catch (DbUpdateException ex) when (ex.IsConstraintViolation())
+        {
+            throw new ConcurrencyConflictException(ex);
+        }
+    }
+
 }

@@ -5,29 +5,22 @@ using CampusMarket.Features.Shared;
 
 namespace CampusMarket.Features.Listings.ConfirmSale;
 
-public sealed class ConfirmSaleHandler : ICommandHandler<ConfirmSaleCommand, Result<ConfirmSaleResponse>>
+public sealed class ConfirmSaleHandler(
+    IListingRepository listingRepository,
+    IReservationRepository reservationRepository,
+    TimeProvider timeProvider) : ICommandHandler<ConfirmSaleCommand, Result<ConfirmSaleResponse>>
 {
-    private readonly IListingRepository _listingRepository;
-    private readonly IReservationRepository _reservationRepository;
-    private readonly TimeProvider _timeProvider;
+    private readonly IListingRepository _listingRepository = listingRepository;
+    private readonly IReservationRepository _reservationRepository = reservationRepository;
+    private readonly TimeProvider _timeProvider = timeProvider;
 
-    public ConfirmSaleHandler(
-        IListingRepository listingRepository,
-        IReservationRepository reservationRepository,
-        TimeProvider timeProvider)
+    public async Task<Result<ConfirmSaleResponse>> HandleAsync(ConfirmSaleCommand command, CancellationToken cancellationToken)
     {
-        _listingRepository = listingRepository;
-        _reservationRepository = reservationRepository;
-        _timeProvider = timeProvider;
-    }
-
-    public Result<ConfirmSaleResponse> Handle(ConfirmSaleCommand command)
-    {
-        var listing = _listingRepository.GetById(command.ListingId);
+        var listing = await _listingRepository.GetByIdAsync(command.ListingId, cancellationToken);
         if (listing is null)
             return Result<ConfirmSaleResponse>.NotFound("Listing not found.");
 
-        var reservations = _reservationRepository.GetByListingId(listing.Id);
+        var reservations = await _reservationRepository.GetByListingIdAsync(listing.Id, cancellationToken);
         var activeReservation = reservations.FirstOrDefault(r => r.IsActive(_timeProvider.GetUtcNow()));
 
         try
@@ -35,7 +28,7 @@ public sealed class ConfirmSaleHandler : ICommandHandler<ConfirmSaleCommand, Res
             if (activeReservation is not null)
             {
                 activeReservation.ConfirmSale(listing, _timeProvider.GetUtcNow());
-                _reservationRepository.Update(activeReservation);
+                await _reservationRepository.UpdateAsync(activeReservation, cancellationToken);
             }
             else
             {
@@ -53,7 +46,7 @@ public sealed class ConfirmSaleHandler : ICommandHandler<ConfirmSaleCommand, Res
 
         try
         {
-            _listingRepository.Update(listing);
+            await _listingRepository.UpdateAsync(listing, cancellationToken);
         }
         catch (ConcurrencyConflictException ex)
         {
@@ -63,4 +56,3 @@ public sealed class ConfirmSaleHandler : ICommandHandler<ConfirmSaleCommand, Res
         return Result<ConfirmSaleResponse>.Success(ConfirmSaleResponse.From(listing));
     }
 }
-
