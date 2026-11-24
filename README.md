@@ -321,5 +321,8 @@ Un task este considerat **Finalizat** doar dacă:
 
 > Notă: testul prin `WebApplicationFactory` nu a putut fi rulat local din cauza unei politici Application Control pe mașina de dezvoltare care blochează DLL-ul `Mvc.Testing`; rulează în CI. Proba la nivel de repository (SQLite real, in-memory) trece local: **120/120 teste verzi**.
 
+- [x] **Fix build frontend (`npm run build`):** lipsea `frontend/src/vite-env.d.ts`, așa că `tsc` nu cunoștea tipul lui `import.meta.env` și pica cu `TS2339: Property 'env' does not exist on type 'ImportMeta'`. Fișierul declară acum `vite/client` și tipul lui `VITE_API_BASE_URL`, iar build-ul de frontend trece — cerință din DoD pentru CI.
+- [x] **Verificare end-to-end (manuală, prin API):** fluxul complet a fost rulat pe backend live (`http://localhost:5253`): register → login → create+publish listing → reserve → my-reservations → cancel/confirm. Confirmat: vânzătorul nu-și poate rezerva propriul anunț (**409**), anunțul trece `Active → Reserved → Sold`, `GetMyReservations` întoarce `expiresAt` (48h), non-buyer la cancel → **403**, non-seller la confirm-sale → **403**. Backend: `dotnet build` curat, `dotnet test` **126/126**.
+
 
 

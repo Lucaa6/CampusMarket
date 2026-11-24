@@ -155,6 +155,15 @@ coverage*.json
 coverage*.xml
 coverage*.info
 
+# Generated code coverage report
+coverage-report/
+coveragereport/
+COVERAGE.md
+
+# Frontend build artifacts
+frontend/dist/
+frontend/*.tsbuildinfo
+
 # Visual Studio code coverage results
 *.coverage
 *.coveragexml
