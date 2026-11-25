@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="CampusMarket.csproj" />
+  <Project Path="CampusMarket.Trainer/CampusMarket.Trainer.csproj" />
   <Project Path="tests/CampusMarket.IntegrationTests/CampusMarket.IntegrationTests.csproj" />
   <Project Path="tests/CampusMarket.Tests/CampusMarket.Tests.csproj" />
 </Solution>

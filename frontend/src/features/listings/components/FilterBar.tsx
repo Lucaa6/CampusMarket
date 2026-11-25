@@ -1,17 +1,20 @@
-﻿import type { ListingCondition, ListingStatus } from '../../../shared/types/common';
+import type { ListingCondition, ListingStatus } from '../../../shared/types/common';
 import type { ListingFilters } from '../types/listing.types';
 
 interface FilterBarProps {
     filters: ListingFilters;
     onChange: (next: ListingFilters) => void;
     onReset: () => void;
+    isAuthenticated?: boolean;
 }
 
 const CATEGORIES = ['Laptops', 'Books', 'Electronics', 'Textbooks', 'Lab Equipment', 'Problem Sets', 'Other'];
+const PUBLIC_STATUSES: ListingStatus[] = ['Active', 'Reserved'];
+const AUTH_STATUSES: ListingStatus[] = ['Active', 'Reserved', 'Draft'];
 const CONDITIONS: ListingCondition[] = ['New', 'Good', 'Worn'];
-const STATUSES: ListingStatus[] = ['Active', 'Reserved'];
 
-export function FilterBar({ filters, onChange, onReset }: FilterBarProps) {
+export function FilterBar({ filters, onChange, onReset, isAuthenticated = false }: FilterBarProps) {
+    const statuses = isAuthenticated ? AUTH_STATUSES : PUBLIC_STATUSES;
     const update = (patch: Partial<ListingFilters>) =>
         onChange({ ...filters, ...patch, page: 1 });
 
@@ -58,7 +61,7 @@ export function FilterBar({ filters, onChange, onReset }: FilterBarProps) {
                     className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 >
                     <option value="">Orice status</option>
-                    {STATUSES.map((s) => (
+                    {statuses.map((s) => (
                         <option key={s} value={s}>
                             {s}
                         </option>

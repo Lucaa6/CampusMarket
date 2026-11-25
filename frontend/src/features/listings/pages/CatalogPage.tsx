@@ -1,7 +1,8 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ErrorBanner } from '../../../shared/components/ErrorBanner';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { Pagination } from '../../../shared/components/Pagination';
+import { useAuth } from '../../auth/context/AuthContext';
 import { listingsApi } from '../api/listingsApi';
 import { FilterBar } from '../components/FilterBar';
 import { ListingCard } from '../components/ListingCard';
@@ -19,6 +20,7 @@ const INITIAL_FILTERS: ListingFilters = {
 };
 
 export function CatalogPage() {
+    const { user, isAuthenticated } = useAuth();
     const [filters, setFilters] = useState<ListingFilters>(INITIAL_FILTERS);
     const [items, setItems] = useState<ListingDto[]>([]);
     const [totalCount, setTotalCount] = useState(0);
@@ -32,7 +34,7 @@ export function CatalogPage() {
 
         const timer = setTimeout(async () => {
             try {
-                const res = await listingsApi.getAll(filters);
+                const res = await listingsApi.getAll(filters, user?.id);
                 if (!active) return;
                 setItems(res.items);
                 setTotalCount(res.totalCount);
@@ -48,7 +50,7 @@ export function CatalogPage() {
             active = false;
             clearTimeout(timer);
         };
-    }, [filters]);
+    }, [filters, user?.id]);
 
     return (
         <div>
@@ -63,6 +65,7 @@ export function CatalogPage() {
                 filters={filters}
                 onChange={setFilters}
                 onReset={() => setFilters(INITIAL_FILTERS)}
+                isAuthenticated={isAuthenticated}
             />
 
             <ErrorBanner error={error} />

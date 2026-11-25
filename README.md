@@ -4,6 +4,7 @@
 * Covalciuc Luca Mihnea
 * Bulgarescu Vlad Iulian
 * Cocuț Alexandru-Emanuel
+* Miron Andrei
 
 
 ## 1. Project Description
@@ -132,14 +133,41 @@ We divided our code into small, isolated features (slices). Each slice handles e
 
 ---
 
-## 9. AI Module (Price Suggestion) - planned, not implemented yet
+## 9. AI Module: Price Suggestion (ML.NET)
 
-We built an AI feature using ML.NET (FastTree model) to suggest prices for sellers.
+We built a Machine Learning regression module using ML.NET and the `FastTree` algorithm (`Microsoft.ML.FastTree`) to predict fair market prices for second-hand items.
 
-* **What it looks at:** It checks the item's Category, Condition, Age, and the initial asking price.
-* **What it tries to guess:** The actual price the item will sell for.
-* **How we train it:** To suggest a price, the ML.NET model needs to look at historical sales. Since our application is brand new and the database is empty, we will write a script to generate a synthetic CSV file filled with simulated sales data. We will use a separate console tool to train the model on this CSV, which will output a price-model.zip file. Our main API will load this zip file at startup to make predictions. In the future, the model can be retrained using real items from our database that reach the 'Sold' status
-* **Good to know:** The AI only gives a suggestion. It is up to the seller to accept it or put their own price. We will evaluate the AI by checking its Mean Absolute Error (MAE) against a simple average price.
+### Features & Label
+* **Features:** `Category`, `Condition`, `AgeInMonths` (product age), `ListPrice` (original asking price).
+* **Label:** `SoldPrice` (actual price the item sold for).
+
+### Dataset (Phase 1: Synthetic Data)
+* **Dataset file:** `CampusMarket.Trainer/data/synthetic_sales.csv` (**clearly marked as SYNTHETIC data**).
+* Initial training uses simulated sales to establish the training pipeline until enough real campus transactions reach `Status = Sold`.
+* Future retraining will query real historical sales from the database where `Status == ListingStatus.Sold`.
+
+### Standalone Trainer Tool (`CampusMarket.Trainer`)
+* A dedicated console tool trains the pipeline and exports `price-model.zip` along with `model-metadata.json`.
+* **How to run the trainer:**
+  ```bash
+  dotnet run --project CampusMarket.Trainer/CampusMarket.Trainer.csproj
+  ```
+
+### Evaluation & Trivial Baseline
+The model is evaluated on a held-out 20% test set against a **Trivial Baseline** (the average sold price per category):
+
+| Model | MAE | RMSE | R² |
+| :--- | :--- | :--- | :--- |
+| **FastTree Regression** | **~18.29** | **~49.06** | **~0.98** |
+| **Trivial Baseline (Avg / Category)** | ~116.78 | ~224.89 | ~0.58 |
+
+*FastTree significantly outperforms the naive category average by over 80% lower Mean Absolute Error.*
+
+### Pitfalls & Design Discussion
+1. **Cold Start:** If a seller requests a price suggestion for a brand-new or rare category with zero prior sales, the model cannot reliably generalize. In production, the system falls back to category-level heuristics or general campus depreciation curves.
+2. **Synthetic Data Bias:** Synthetic data inherently reflects the mathematical generator rules used to create it, risking that the model learns the generator's formula rather than real campus negotiation psychology.
+3. **Overfitting on Small Sets:** If trained on too few sales samples, decision tree algorithms like FastTree risk memorizing individual listings. Regularization parameters (`MinimumExampleCountPerLeaf = 10`, `NumberOfLeaves = 20`) are applied to maintain generalization.
+4. **Seller Decision:** The AI suggestion (along with the $\pm\text{RMSE}$ confidence range) is strictly advisory. The seller retains full control and final decision over the listing price.
 
 ---
 
@@ -251,20 +279,13 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
 
 # Sprint Plan & Task Assignments week 9
 
-## Obiectivul Sprintului (Sprint Goal)
-Stabilizarea completă a backend-ului de pe `main` (toate cele 9 slice-uri și regulile de domeniu funcționale fără crash-uri), livrarea unui **frontend funcțional** (Auth + Catalog cu filtrare + Creare anunț cu **SuggestPrice AI live**) și introducerea unui flux strict de **Code Review + CI** înainte de merge în `main`.
-
-> **Punct de plecare:** Se pornește de pe ultimul commit de pe `main`. Niciun cod nou nu se mai împinge direct pe `main` fără Pull Request și review.
 
 ---
 
 ## 1. Frontend — Auth, Pagina Principală & Filtrare + Code Review Gate (Luca)
-*Focus: Baza aplicației web, autentificarea, catalogul de anunțuri cu filtre și procesul de calitate pe Git.*
+*Focus: Baza aplicației web, autentificarea, catalogul de anunțuri cu filtre.*
 
-- [ ] **Proces de Code Review & Quality Gate (Înainte de Push/Merge):**
-  - Activare **Branch Protection** pe `main` (fără direct push, obligatoriu Pull Request cu Approval).
-  - Configurare **GitHub Actions CI** (`.github/workflows/ci.yml`) care rulează automat `dotnet build` + `dotnet test` și build-ul de front la fiecare PR.
-  - Adăugare `.github/pull_request_template.md` și convenție de branch-uri (`fix/...`, `feat/...`).
+
 - [ ] **Autentificare (Login & Register):**
   - Pagini de **Register** (conectat la `CreateMember`) și **Login** (gestionare sesiune/utilizator curent în aplicație + stare de *logged in* în Navbar).
   - Validări pe formulare și afișarea mesajelor de eroare (`ProblemDetails`) venite din backend.
@@ -289,17 +310,62 @@ Stabilizarea completă a backend-ului de pe `main` (toate cele 9 slice-uri și r
 - [ ] **Verificare & Documentare Model ML.NET :**
   - Verificarea încărcării `price-model.zip` la pornirea API-ului și a scriptului/tool-ului de `Train` (FastTree).
   - Afișarea (sau documentarea clară în `README.md`) a metricilor de evaluare **MAE** și **R²** pe setul de test comparativ cu baseline-ul (media pe categorie), marcând explicit datele sintetice și discutând *cold start* / *overfitting*.
-- [ ] **Mini-panou "Rezervările mele" (`GetMyReservations` + `CancelReservation` / `ConfirmSale`):**
-  - O pagină simplă unde utilizatorul vede rezervările active (cu timpul rămas din cele 48h) și poate da Cancel sau Confirm Sale, pentru a închide ciclul complet al unui anunț la demo.
 
 ---
 
 
-## Definition of Done (DoD)
-Un task este considerat **Finalizat** doar dacă:
-1. Este pe un branch separat și trece automat de CI (`dotnet build` + `dotnet test` + build frontend).
-2. A primit **Approval** prin Pull Request pe GitHub.
-3. A fost verificat end-to-end (fără erori 500 în backend și fără erori în consola browser-ului).
+## 3. Backend — Rezervări, Securitate, Repository-uri & Gestionarea Erorilor (Vlad Bulgarescu)
+*Focus: Fiabilitatea backend-ului: rezervări robuste (inclusiv la concurență), autentificare/autorizare corectă, teste reale pe baza de date și răspunsuri de eroare consecvente.*
+
+- [ ] **Îmbunătățirea sistemului de rezervări** *(prioritate critică — rezervările sunt una dintre cele mai importante funcționalități ale unui marketplace)*:
+  - Verificat și testat:
+    - rezervarea unui anunț disponibil;
+    - imposibilitatea rezervării unui anunț deja rezervat;
+    - anularea unei rezervări;
+    - expirarea automată a rezervărilor;
+    - confirmarea vânzării;
+    - împiedicarea rezervării propriului anunț;
+    - comportamentul când două persoane încearcă simultan să rezerve același anunț;
+    - tranzițiile invalide între stările rezervării.
+  - În special: verificarea dacă operațiile concurente sunt protejate **și în baza de date**, nu doar în codul aplicației.
+- [ ] **Îmbunătățirea autentificării și securității:**
+  - Verificat:
+    - hash-uirea parolelor cu un algoritm adecvat;
+    - verificarea parolei fără stocarea parolei în clar;
+    - expirarea și validarea tokenurilor;
+    - autorizarea operațiilor în funcție de utilizator;
+    - protejarea endpointurilor care modifică anunțuri sau rezervări;
+    - validarea și normalizarea adreselor de email;
+    - protejarea împotriva accesului la resursele altui utilizator.
+  - **Notă importantă:** autentificarea și autorizarea sunt lucruri diferite. Faptul că un utilizator este autentificat nu înseamnă că are dreptul să modifice orice anunț.
+- [ ] **Îmbunătățirea repository-urilor și a bazei de date:**
+  - Raportul de coverage arată acoperire redusă pentru:
+    - `EfListingRepository` – 13,7%;
+    - `EfMemberRepository` – 16,3%;
+    - `EfReservationRepository` – 0%;
+    - `DbContextExtensions` – 21,7%.
+  - Adăugare teste **SQLite reale** pentru:
+    - CRUD complet;
+    - relațiile dintre Member, Listing și Reservation;
+    - constrângerile de integritate;
+    - ștergerea entităților cu relații;
+    - tranzacții;
+    - concurență;
+    - comportamentul când nu există rezultate.
+  - Verificarea faptului că operațiile care modifică mai multe entități sunt tranzacționale.
+- [ ] **Îmbunătățirea validării și gestionării erorilor:**
+  - Comportament consecvent pentru:
+    - ID-uri invalide;
+    - câmpuri obligatorii lipsă;
+    - prețuri negative sau invalide;
+    - email duplicat;
+    - utilizator inexistent;
+    - anunț inexistent;
+    - rezervare expirată;
+    - conflicte de concurență.
+  - API-ul returnează coduri HTTP corecte și mesaje de eroare clare (`ProblemDetails`), **fără** a expune detalii interne sau stack trace-uri.
+
+---
 
 ---
 

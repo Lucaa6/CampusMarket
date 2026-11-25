@@ -1,4 +1,4 @@
-﻿import type { ListingCondition, ListingStatus } from '../../../shared/types/common';
+import type { ListingCondition, ListingStatus } from '../../../shared/types/common';
 
 export interface MoneyDto {
     amount: number;
@@ -34,4 +34,31 @@ export interface ListingFilters {
     maxPrice: string;
     page: number;
     pageSize: number;
+}
+
+export interface CreateListingRequest {
+    sellerId: string;
+    title: string;
+    category: string;
+    condition: ListingCondition;
+    ageInMonths: number;
+    price: number;
+    currency?: string;
+}
+
+export interface SuggestPriceRequest {
+    category: string;
+    condition: ListingCondition;
+    ageInMonths: number;
+    listPrice: number;
+}
+
+export interface SuggestPriceResponse {
+    suggestedPrice: number;
+    minPrice: number;
+    maxPrice: number;
+    rmse: number;
+    currency: string;
+    isColdStart: boolean;
+    message?: string | null;
 }

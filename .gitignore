@@ -495,5 +495,6 @@ $RECYCLE.BIN/
 *.db-shm
 *.db-wal
 
+*.zip
 
 *frontend/node_modules/
