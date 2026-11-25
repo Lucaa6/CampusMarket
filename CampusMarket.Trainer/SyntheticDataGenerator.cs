@@ -9,21 +9,19 @@ public sealed class SyntheticDataGenerator(int seed = 42)
 
     private static readonly (string Category, float MinList, float MaxList)[] Categories =
     [
-        ("Textbooks", 30f, 250f),
-        ("Electronics", 150f, 3000f),
-        ("Furniture", 40f, 600f),
-        ("Clothing", 20f, 180f),
-        ("Bicycles", 120f, 900f),
-        ("Kitchen", 15f, 150f)
+        ("Laptops", 800f, 4500f),
+        ("Books", 25f, 180f),
+        ("Electronics", 100f, 2500f),
+        ("Textbooks", 35f, 250f),
+        ("Lab Equipment", 60f, 800f),
+        ("Problem Sets", 15f, 80f)
     ];
 
     private static readonly (string Condition, float Multiplier)[] Conditions =
     [
-        ("New", 0.95f),
-        ("LikeNew", 0.85f),
-        ("Good", 0.72f),
-        ("Fair", 0.55f),
-        ("Poor", 0.38f)
+        ("New", 0.94f),
+        ("Good", 0.75f),
+        ("Worn", 0.48f)
     ];
 
     public async Task GenerateAsync(string filePath, int count = 1500, CancellationToken cancellationToken = default)

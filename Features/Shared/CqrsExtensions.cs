@@ -6,6 +6,7 @@ using CampusMarket.Features.Listings.GetListings;
 using CampusMarket.Features.Listings.PublishListing;
 using CampusMarket.Features.Listings.ReserveListing;
 using CampusMarket.Features.Listings.UpdateListing;
+using CampusMarket.Features.Listings.PriceSuggestion;
 using CampusMarket.Features.Members.CreateMember;
 using CampusMarket.Features.Members.DeleteMember;
 using CampusMarket.Features.Members.GetMemberById;
@@ -29,6 +30,7 @@ public static class CqrsExtensions
         services.AddScoped<ICommandHandler<DeleteListingCommand, Result>, DeleteListingHandler>();
         services.AddScoped<ICommandHandler<ReserveListingCommand, Result<ReserveListingResponse>>, ReserveListingHandler>();
         services.AddScoped<ICommandHandler<ConfirmSaleCommand, Result<ConfirmSaleResponse>>, ConfirmSaleHandler>();
+        services.AddScoped<IQueryHandler<SuggestPriceQuery, Result<SuggestPriceResponse>>, SuggestPriceHandler>();
 
         services.AddScoped<ICommandHandler<CreateMemberCommand, Result<CreateMemberResponse>>, CreateMemberHandler>();
         services.AddScoped<IQueryHandler<GetMemberByIdQuery, Result<GetMemberByIdResponse>>, GetMemberByIdHandler>();

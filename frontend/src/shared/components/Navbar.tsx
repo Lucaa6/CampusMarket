@@ -1,4 +1,4 @@
-﻿import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../features/auth/context/AuthContext';
 
 export function Navbar() {
@@ -24,6 +24,12 @@ export function Navbar() {
 
                     {isAuthenticated ? (
                         <>
+                            <Link
+                                to="/listings/new"
+                                className="rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white hover:bg-blue-700"
+                            >
+                                + Adaugă anunț
+                            </Link>
               <span className="text-gray-500">
                 Salut, <strong className="text-gray-800">{user?.firstName || user?.email}</strong>
               </span>

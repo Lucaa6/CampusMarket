@@ -1,9 +1,12 @@
-﻿import { httpRequest } from '../../../shared/api/httpClient';
+import { httpRequest } from '../../../shared/api/httpClient';
 import type { PagedResult } from '../../../shared/types/common';
 import {
     getListingPrice,
+    type CreateListingRequest,
     type ListingDto,
     type ListingFilters,
+    type SuggestPriceRequest,
+    type SuggestPriceResponse,
 } from '../types/listing.types';
 
 export const listingsApi = {
@@ -62,5 +65,22 @@ export const listingsApi = {
         httpRequest<void>(`/listings/${listingId}/reserve`, {
             method: 'POST',
             body: { buyerId },
+        }),
+
+    create: (data: CreateListingRequest) =>
+        httpRequest<ListingDto>('/listings', {
+            method: 'POST',
+            body: data,
+        }),
+
+    publish: (id: string) =>
+        httpRequest<ListingDto>(`/listings/${id}/publish`, {
+            method: 'POST',
+        }),
+
+    suggestPrice: (data: SuggestPriceRequest) =>
+        httpRequest<SuggestPriceResponse>('/listings/price-suggestion', {
+            method: 'POST',
+            body: data,
         }),
 };
