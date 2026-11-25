@@ -40,14 +40,14 @@ builder.Services.AddHostedService<ReservationExpiryWorker>();
 var modelPath = Path.Combine(AppContext.BaseDirectory, "price-model.zip");
 var metadataPath = Path.Combine(AppContext.BaseDirectory, "model-metadata.json");
 
-var modelRmse = 72.17;
+var modelRmse = 72.17m;
 if (File.Exists(metadataPath))
 {
     using var doc = JsonDocument.Parse(await File.ReadAllTextAsync(metadataPath));
     if (doc.RootElement.TryGetProperty("Metrics", out var metricsEl) &&
         metricsEl.TryGetProperty("FastTree", out var fastTreeEl) &&
         fastTreeEl.TryGetProperty("RMSE", out var rmseEl) &&
-        rmseEl.TryGetDouble(out var parsedRmse))
+        rmseEl.TryGetDecimal(out var parsedRmse))
     {
         modelRmse = parsedRmse;
     }
@@ -66,8 +66,12 @@ var knownCategories = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 var priceMetadata = new PriceModelMetadata(modelRmse, knownCategories);
 builder.Services.AddSingleton(priceMetadata);
 
-builder.Services.AddPredictionEnginePool<PriceModelInput, PriceModelOutput>()
-    .FromFile(modelName: "PriceSuggestionModel", filePath: modelPath, watchForChanges: true);
+var modelExists = File.Exists(modelPath);
+if (modelExists)
+{
+    builder.Services.AddPredictionEnginePool<PriceModelInput, PriceModelOutput>()
+        .FromFile(modelName: "PriceSuggestionModel", filePath: modelPath, watchForChanges: true);
+}
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -106,13 +110,17 @@ using (var scope = app.Services.CreateScope())
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreatedAsync();
 }
 
-if (!File.Exists(modelPath))
-    throw new FileNotFoundException($"ML model file not found at startup: {modelPath}");
-
-var predictionPool = app.Services.GetRequiredService<PredictionEnginePool<PriceModelInput, PriceModelOutput>>();
-var loadedEngine = predictionPool.GetPredictionEngine("PriceSuggestionModel");
-predictionPool.ReturnPredictionEngine("PriceSuggestionModel", loadedEngine);
-app.Logger.LogInformation("ML.NET price-model.zip loaded at startup (RMSE: {Rmse:F2}).", priceMetadata.Rmse);
+if (modelExists)
+{
+    var predictionPool = app.Services.GetRequiredService<PredictionEnginePool<PriceModelInput, PriceModelOutput>>();
+    var loadedEngine = predictionPool.GetPredictionEngine("PriceSuggestionModel");
+    predictionPool.ReturnPredictionEngine("PriceSuggestionModel", loadedEngine);
+    app.Logger.LogInformation("ML.NET price-model.zip loaded at startup (RMSE: {Rmse:F2}).", priceMetadata.Rmse);
+}
+else
+{
+    app.Logger.LogWarning("ML.NET price-model.zip not found at {ModelPath}. Price suggestion will use fallback estimation.", modelPath);
+}
 
 if (app.Environment.IsDevelopment())
 {

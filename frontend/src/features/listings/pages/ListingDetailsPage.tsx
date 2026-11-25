@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError } from '../../../shared/api/problemDetails';
 import { ErrorBanner } from '../../../shared/components/ErrorBanner';
@@ -18,6 +18,8 @@ export function ListingDetailsPage() {
     const [reserving, setReserving] = useState(false);
     const [reserveError, setReserveError] = useState<unknown>(null);
     const [reserveSuccess, setReserveSuccess] = useState(false);
+    const [publishing, setPublishing] = useState(false);
+    const [publishError, setPublishError] = useState<unknown>(null);
 
     useEffect(() => {
         if (!id) return;
@@ -51,6 +53,21 @@ export function ListingDetailsPage() {
             }
         } finally {
             setReserving(false);
+        }
+    };
+
+    const handlePublish = async () => {
+        if (!listing) return;
+        setPublishing(true);
+        setPublishError(null);
+
+        try {
+            const updated = await listingsApi.publish(listing.id);
+            setListing({ ...listing, status: updated.status });
+        } catch (err) {
+            setPublishError(err);
+        } finally {
+            setPublishing(false);
         }
     };
 
@@ -97,7 +114,7 @@ export function ListingDetailsPage() {
                 </dl>
 
                 <div className="mt-6 space-y-3">
-                    <ErrorBanner error={reserveError} />
+                    <ErrorBanner error={reserveError ?? publishError} />
 
                     {reserveSuccess && (
                         <div className="rounded-lg border border-green-300 bg-green-50 p-4 text-sm font-medium text-green-800">
@@ -113,9 +130,20 @@ export function ListingDetailsPage() {
                             pentru a putea rezerva acest anunț.
                         </p>
                     ) : isOwnListing ? (
-                        <p className="text-sm text-gray-500">
-                            Acesta este anunțul tău — nu îl poți rezerva.
-                        </p>
+                        <div className="space-y-3">
+                            {listing.status === 'Draft' && (
+                                <button
+                                    onClick={handlePublish}
+                                    disabled={publishing}
+                                    className="w-full rounded-lg bg-green-600 py-3 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+                                >
+                                    {publishing ? 'Se publică...' : 'Publică anunțul'}
+                                </button>
+                            )}
+                            <p className="text-sm text-gray-500">
+                                Acesta este anunțul tău — nu îl poți rezerva.
+                            </p>
+                        </div>
                     ) : (
                         <button
                             onClick={handleReserve}

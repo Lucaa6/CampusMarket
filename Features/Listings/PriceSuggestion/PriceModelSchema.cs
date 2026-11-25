@@ -27,5 +27,5 @@ public sealed class PriceModelOutput
 }
 
 public sealed record PriceModelMetadata(
-    double Rmse,
+    decimal Rmse,
     IReadOnlySet<string> KnownCategories);

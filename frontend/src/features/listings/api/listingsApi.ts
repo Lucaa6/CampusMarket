@@ -10,11 +10,15 @@ import {
 } from '../types/listing.types';
 
 export const listingsApi = {
-    getAll: async (filters: ListingFilters): Promise<PagedResult<ListingDto>> => {
+    getAll: async (
+        filters: ListingFilters,
+        currentUserId?: string
+    ): Promise<PagedResult<ListingDto>> => {
         const params = new URLSearchParams();
         if (filters.category) params.set('category', filters.category);
         if (filters.minPrice) params.set('minPrice', filters.minPrice);
         if (filters.maxPrice) params.set('maxPrice', filters.maxPrice);
+        params.set('pageSize', '100');
 
         const query = params.toString();
         const res = await httpRequest<
@@ -33,7 +37,9 @@ export const listingsApi = {
         const max = filters.maxPrice !== '' ? Number(filters.maxPrice) : null;
 
         const filtered = rawItems.filter((item) => {
-            if (item.status === 'Draft') return false;
+            if (item.status === 'Draft' && (!currentUserId || item.sellerId !== currentUserId)) {
+                return false;
+            }
             if (filters.status && item.status !== filters.status) return false;
             if (searchLower && !item.title.toLowerCase().includes(searchLower)) return false;
             if (filters.category && item.category !== filters.category) return false;

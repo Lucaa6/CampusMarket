@@ -5,7 +5,7 @@ using Microsoft.Extensions.ML;
 namespace CampusMarket.Features.Listings.PriceSuggestion;
 
 public sealed class SuggestPriceHandler(
-    PredictionEnginePool<PriceModelInput, PriceModelOutput> predictionPool,
+    IServiceProvider serviceProvider,
     IListingRepository listingRepository,
     PriceModelMetadata metadata)
     : IQueryHandler<SuggestPriceQuery, Result<SuggestPriceResponse>>
@@ -24,7 +24,7 @@ public sealed class SuggestPriceHandler(
             return Result<SuggestPriceResponse>.Failure(Error.Validation("ListPrice must be greater than zero."));
 
         var category = query.Category.Trim();
-        var rmse = Math.Round((decimal)metadata.Rmse, 2);
+        var rmse = Math.Round(metadata.Rmse, 2);
 
         var isKnownInModel = metadata.KnownCategories.Contains(category);
         var hasRealSales = false;
@@ -41,7 +41,9 @@ public sealed class SuggestPriceHandler(
             hasRealSales = soldInCategory.Count > 0;
         }
 
-        if (!isKnownInModel && !hasRealSales)
+        var predictionPool = serviceProvider.GetService<PredictionEnginePool<PriceModelInput, PriceModelOutput>>();
+
+        if (predictionPool is null || (!isKnownInModel && !hasRealSales))
         {
             var conditionFactor = query.Condition switch
             {
@@ -56,6 +58,10 @@ public sealed class SuggestPriceHandler(
             var fallbackMin = Math.Max(1m, Math.Round(fallbackPrice - rmse, 2));
             var fallbackMax = Math.Round(fallbackPrice + rmse, 2);
 
+            var fallbackMessage = predictionPool is null
+                ? "Modelul ML.NET nu este încărcat — s-a aplicat o estimare orientativă."
+                : $"Categorie fără istoric de vânzări ('{category}' — Cold Start). S-a aplicat o estimare orientativă.";
+
             return Result<SuggestPriceResponse>.Success(new SuggestPriceResponse(
                 SuggestedPrice: fallbackPrice,
                 MinPrice: fallbackMin,
@@ -63,7 +69,7 @@ public sealed class SuggestPriceHandler(
                 Rmse: rmse,
                 Currency: "RON",
                 IsColdStart: true,
-                Message: $"Categorie fără istoric de vânzări ('{category}' — Cold Start). S-a aplicat o estimare orientativă."));
+                Message: fallbackMessage));
         }
 
         var input = new PriceModelInput
