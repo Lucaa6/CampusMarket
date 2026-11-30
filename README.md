@@ -391,4 +391,44 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
 - [x] **Verificare end-to-end (manuală, prin API):** fluxul complet a fost rulat pe backend live (`http://localhost:5253`): register → login → create+publish listing → reserve → my-reservations → cancel/confirm. Confirmat: vânzătorul nu-și poate rezerva propriul anunț (**409**), anunțul trece `Active → Reserved → Sold`, `GetMyReservations` întoarce `expiresAt` (48h), non-buyer la cancel → **403**, non-seller la confirm-sale → **403**. Backend: `dotnet build` curat, `dotnet test` **126/126**.
 
 
+---
+
+# Sprint Plan & Task Assignments week 10
+
+---
+
+## 1. Frontend — Redesign UI, Landing Page & Poze pe Anunțuri (Covalciuc Luca)
+*Focus: Îmbunătățirea aspectului vizual al aplicației, pagina de start și suportul pentru imagini la anunțuri.*
+
+- [ ] **Redesign Frontend (UI/UX):**
+  - Refacerea designului general al interfeței pentru un aspect mai modern, coerent și ușor de utilizat.
+- [ ] **Landing Page (Home Page):**
+  - Construirea paginii de întâmpinare (`Home`), separată de catalogul de anunțuri, cu prezentarea platformei și navigare rapidă către acțiunile principale.
+- [ ] **Adăugare Poze pe Anunț:**
+  - Extinderea paginii de creare/adăugare anunț (și a afișării acestora) cu posibilitatea de a încărca și atașa poze produselor.
+
+---
+
+## 2. Profil Utilizator & Pagina "Anunțurile mele" (Alexandru Cocuț)
+*Focus: Gestionarea datelor contului și vizualizarea centralizată a propriilor anunțuri.*
+
+- [ ] **Pagina de Profil (Editare Cont):**
+  - Pagină dedicată utilizatorului autentificat pentru vizualizarea și editarea datelor contului (ex: nume, email, parolă), conectată la backend (`UpdateMember`).
+- [ ] **Pagina "Anunțurile mele" (`My Listings`):**
+  - Pagină dedicată pentru utilizatorul logat, cu structură și filtrare aproape identice cu pagina principală de catalog, dar care afișează exclusiv anunțurile deținute (*owned*) de utilizatorul curent.
+
+---
+
+## 3. Taskuri Neatribuite (De preluat de restul echipei)
+*Focus: Funcționalități rămase din planul săptămânii 10, disponibile pentru ceilalți membri.*
+
+- [ ] **Chat Vânzător – Cumpărător:**
+  - Implementarea unui sistem de mesagerie/chat între vânzător și cumpărător.
+- [ ] **Dashboard Anunțuri — Separare Rezervate vs. Publicate & Acces Chat:**
+  - Separarea clară în dashboard între anunțurile rezervate și cele publicate, cu posibilitatea de a intra direct de acolo în conversația vânzător–cumpărător (sau invers).
+- [ ] **Optimizare Afișare Catalog Anunțuri:**
+  - Găsirea și implementarea unei metode mai bune de afișare și prezentare a anunțurilor în pagina de catalog.
+
+
+
 
