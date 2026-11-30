@@ -1,9 +1,10 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { getListingPrice, type ListingDto } from '../types/listing.types';
 
 const STATUS_STYLES: Record<string, string> = {
     Active: 'bg-green-100 text-green-800',
     Reserved: 'bg-amber-100 text-amber-800',
+    Draft: 'bg-slate-100 text-slate-700',
     Sold: 'bg-gray-200 text-gray-700',
 };
 

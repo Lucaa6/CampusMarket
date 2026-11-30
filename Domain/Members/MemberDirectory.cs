@@ -39,6 +39,7 @@ public sealed class MemberDirectory
         string firstName,
         string lastName,
         string email,
+        string? passwordHash = null,
         CancellationToken cancellationToken = default)
     {
         var candidate = new Member(firstName, lastName, email);
@@ -51,6 +52,9 @@ public sealed class MemberDirectory
             throw new DuplicateEmailException(candidate.Email);
 
         member.UpdateProfile(firstName, lastName, email);
+        if (!string.IsNullOrWhiteSpace(passwordHash))
+            member.UpdatePassword(passwordHash);
+
         await _members.UpdateAsync(member, cancellationToken);
         return member;
     }

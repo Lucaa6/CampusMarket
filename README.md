@@ -425,10 +425,4 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
 - [ ] **Chat Vânzător – Cumpărător:**
   - Implementarea unui sistem de mesagerie/chat între vânzător și cumpărător.
 - [ ] **Dashboard Anunțuri — Separare Rezervate vs. Publicate & Acces Chat:**
-  - Separarea clară în dashboard între anunțurile rezervate și cele publicate, cu posibilitatea de a intra direct de acolo în conversația vânzător–cumpărător (sau invers).
-- [ ] **Optimizare Afișare Catalog Anunțuri:**
-  - Găsirea și implementarea unei metode mai bune de afișare și prezentare a anunțurilor în pagina de catalog.
-
-
-
-
+  - Separarea clară în dashboard între anunțurile rezervate și cele publicate, cu posibilitatea de a intra direct de acolo în conversația vânzător–cumpărător (sau invers)

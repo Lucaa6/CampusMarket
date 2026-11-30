@@ -1,10 +1,12 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { Layout } from './Layout';
 import { LoginPage } from '../features/auth/pages/LoginPage';
+import { ProfilePage } from '../features/auth/pages/ProfilePage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { CatalogPage } from '../features/listings/pages/CatalogPage';
 import { CreateListingPage } from '../features/listings/pages/CreateListingPage';
 import { ListingDetailsPage } from '../features/listings/pages/ListingDetailsPage';
+import { MyListingsPage } from '../features/listings/pages/MyListingsPage';
 import { MyReservationsPage } from '../features/reservations/pages/MyReservationsPage';
 
 export const router = createBrowserRouter([
@@ -15,7 +17,9 @@ export const router = createBrowserRouter([
             { index: true, element: <CatalogPage /> },
             { path: 'listings/new', element: <CreateListingPage /> },
             { path: 'listings/:id', element: <ListingDetailsPage /> },
+            { path: 'my-listings', element: <MyListingsPage /> },
             { path: 'my-reservations', element: <MyReservationsPage /> },
+            { path: 'profile', element: <ProfilePage /> },
             { path: 'login', element: <LoginPage /> },
             { path: 'register', element: <RegisterPage /> },
         ],

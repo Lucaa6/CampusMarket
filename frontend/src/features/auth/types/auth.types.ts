@@ -1,4 +1,4 @@
-﻿export interface RegisterRequest {
+export interface RegisterRequest {
     firstName: string;
     lastName: string;
     email: string;
@@ -25,4 +25,19 @@ export interface AuthUser {
     id: string;
     email: string;
     firstName?: string;
+}
+
+export interface MemberProfileDto {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    registeredAt: string;
+}
+
+export interface UpdateProfileRequest {
+    firstName: string;
+    lastName: string;
+    email: string;
+    password?: string;
 }

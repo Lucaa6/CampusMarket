@@ -24,18 +24,21 @@ export function Navbar() {
 
                     {isAuthenticated ? (
                         <>
-              <Link to="/my-reservations" className="font-medium text-gray-700 hover:text-blue-600">
-                Rezervările mele
-              </Link>
+                            <Link to="/my-listings" className="font-medium text-gray-700 hover:text-blue-600">
+                                Anunțurile mele
+                            </Link>
+                            <Link to="/my-reservations" className="font-medium text-gray-700 hover:text-blue-600">
+                                Rezervările mele
+                            </Link>
                             <Link
                                 to="/listings/new"
                                 className="rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white hover:bg-blue-700"
                             >
                                 + Adaugă anunț
                             </Link>
-              <span className="text-gray-500">
-                Salut, <strong className="text-gray-800">{user?.firstName || user?.email}</strong>
-              </span>
+                            <Link to="/profile" className="text-gray-500 hover:text-blue-600">
+                                Salut, <strong className="text-gray-800 hover:text-blue-600">{user?.firstName || user?.email}</strong>
+                            </Link>
                             <button
                                 onClick={handleLogout}
                                 className="rounded-lg border border-gray-300 px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-100"

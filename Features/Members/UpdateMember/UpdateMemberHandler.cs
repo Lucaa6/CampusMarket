@@ -11,8 +11,17 @@ public sealed class UpdateMemberHandler(MemberDirectory directory) : ICommandHan
     {
         try
         {
+            string? passwordHash = null;
+            if (!string.IsNullOrWhiteSpace(command.Password))
+            {
+                if (command.Password.Length < 6)
+                    return Result<UpdateMemberResponse>.Validation("Password must be at least 6 characters long.");
+
+                passwordHash = BCrypt.Net.BCrypt.HashPassword(command.Password);
+            }
+
             var member = await _directory.ChangeProfileAsync(
-                command.Id, command.FirstName, command.LastName, command.Email, cancellationToken);
+                command.Id, command.FirstName, command.LastName, command.Email, passwordHash, cancellationToken);
             if (member is null)
                 return Result<UpdateMemberResponse>.NotFound("Member not found.");
 

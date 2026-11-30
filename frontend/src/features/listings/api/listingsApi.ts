@@ -12,7 +12,8 @@ import {
 export const listingsApi = {
     getAll: async (
         filters: ListingFilters,
-        currentUserId?: string
+        currentUserId?: string,
+        onlyOwnListings = false
     ): Promise<PagedResult<ListingDto>> => {
         const params = new URLSearchParams();
         if (filters.category) params.set('category', filters.category);
@@ -31,13 +32,17 @@ export const listingsApi = {
                 ? res.items
                 : [];
 
-        // 1. Excludem complet Draft-urile + aplicăm toate filtrele live
+        // 1. Excludem Draft-urile altor utilizatori (sau păstrăm doar propriile anunțuri dacă onlyOwnListings = true) + aplicăm filtrele live
         const searchLower = filters.search.trim().toLowerCase();
         const min = filters.minPrice !== '' ? Number(filters.minPrice) : null;
         const max = filters.maxPrice !== '' ? Number(filters.maxPrice) : null;
 
         const filtered = rawItems.filter((item) => {
-            if (item.status === 'Draft' && (!currentUserId || item.sellerId !== currentUserId)) {
+            if (onlyOwnListings) {
+                if (!currentUserId || item.sellerId !== currentUserId) {
+                    return false;
+                }
+            } else if (item.status === 'Draft' && (!currentUserId || item.sellerId !== currentUserId)) {
                 return false;
             }
             if (filters.status && item.status !== filters.status) return false;

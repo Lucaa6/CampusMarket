@@ -1,4 +1,4 @@
-﻿using CampusMarket.Domain.Listings;
+using CampusMarket.Domain.Listings;
 using CampusMarket.Domain.Reservations;
 
 namespace CampusMarket.Domain.Members;
@@ -39,6 +39,14 @@ public sealed class Member
         FirstName = firstName.Trim();
         LastName = lastName.Trim();
         Email = email.Trim().ToLowerInvariant();
+    }
+
+    public void UpdatePassword(string passwordHash)
+    {
+        if (string.IsNullOrWhiteSpace(passwordHash))
+            throw new ArgumentException("Password hash cannot be empty.");
+
+        PasswordHash = passwordHash;
     }
 
     public Reservation ReserveListing(Listing listing, DateTimeOffset currentTime)

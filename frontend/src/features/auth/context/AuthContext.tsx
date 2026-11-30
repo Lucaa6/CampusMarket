@@ -1,4 +1,4 @@
-﻿import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { authApi } from '../api/authApi';
 import type { AuthUser, LoginRequest, RegisterRequest } from '../types/auth.types';
 import { AUTH_TOKEN_KEY, httpRequest } from '../../../shared/api/httpClient';
@@ -12,6 +12,7 @@ interface AuthContextValue {
     login: (data: LoginRequest) => Promise<void>;
     register: (data: RegisterRequest) => Promise<void>;
     logout: () => void;
+    updateCurrentUser: (patch: Partial<AuthUser>) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -106,9 +107,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null);
     };
 
+    const updateCurrentUser = (patch: Partial<AuthUser>) => {
+        setUser((prev) => {
+            if (!prev) return prev;
+            const next = { ...prev, ...patch };
+            localStorage.setItem(AUTH_USER_KEY, JSON.stringify(next));
+            return next;
+        });
+    };
+
     return (
         <AuthContext.Provider
-            value={{ user, token, isAuthenticated: !!token, login, register, logout }}
+            value={{ user, token, isAuthenticated: !!token, login, register, logout, updateCurrentUser }}
         >
             {children}
         </AuthContext.Provider>

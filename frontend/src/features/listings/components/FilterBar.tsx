@@ -6,15 +6,27 @@ interface FilterBarProps {
     onChange: (next: ListingFilters) => void;
     onReset: () => void;
     isAuthenticated?: boolean;
+    includeSold?: boolean;
 }
 
 const CATEGORIES = ['Laptops', 'Books', 'Electronics', 'Textbooks', 'Lab Equipment', 'Problem Sets', 'Other'];
 const PUBLIC_STATUSES: ListingStatus[] = ['Active', 'Reserved'];
 const AUTH_STATUSES: ListingStatus[] = ['Active', 'Reserved', 'Draft'];
+const OWN_STATUSES: ListingStatus[] = ['Active', 'Reserved', 'Draft', 'Sold'];
 const CONDITIONS: ListingCondition[] = ['New', 'Good', 'Worn'];
 
-export function FilterBar({ filters, onChange, onReset, isAuthenticated = false }: FilterBarProps) {
-    const statuses = isAuthenticated ? AUTH_STATUSES : PUBLIC_STATUSES;
+export function FilterBar({
+    filters,
+    onChange,
+    onReset,
+    isAuthenticated = false,
+    includeSold = false,
+}: FilterBarProps) {
+    const statuses = includeSold
+        ? OWN_STATUSES
+        : isAuthenticated
+            ? AUTH_STATUSES
+            : PUBLIC_STATUSES;
     const update = (patch: Partial<ListingFilters>) =>
         onChange({ ...filters, ...patch, page: 1 });
 
