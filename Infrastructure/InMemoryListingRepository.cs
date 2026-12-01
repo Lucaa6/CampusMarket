@@ -60,4 +60,16 @@ public sealed class InMemoryListingRepository : IListingRepository
     {
         return Task.FromResult(_listings.TryRemove(id, out _));
     }
+
+    public Task<IReadOnlyList<Listing>> GetFavoritesByMemberAsync(Guid memberId, CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<Listing> favorites = _listings.Values
+            .Where(l => l.FavoritedBy.Any(f => f.MemberId == memberId))
+            .OrderByDescending(l => l.FavoritedBy
+                .Where(f => f.MemberId == memberId)
+                .Max(f => f.AddedAt))
+            .ThenBy(l => l.Id)
+            .ToList();
+        return Task.FromResult(favorites);
+    }
 }

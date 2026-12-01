@@ -85,4 +85,22 @@ public sealed class EfListingRepository : IListingRepository
         await _db.SaveChangesOrConflictAsync(cancellationToken);
         return true;
     }
+
+    public async Task<IReadOnlyList<Listing>> GetFavoritesByMemberAsync(Guid memberId, CancellationToken cancellationToken = default)
+    {
+        // SQLite cannot ORDER BY / aggregate (Max) on DateTimeOffset, so filter and include
+        // on the server, then order newest favorite first in memory (same approach as
+        // EfReservationRepository). FavoritedBy is included so the sort key is loaded.
+        var listings = await _db.Listings
+            .Include(l => l.FavoritedBy)
+            .Where(l => l.FavoritedBy.Any(f => f.MemberId == memberId))
+            .ToListAsync(cancellationToken);
+
+        return listings
+            .OrderByDescending(l => l.FavoritedBy
+                .Where(f => f.MemberId == memberId)
+                .Max(f => f.AddedAt))
+            .ThenBy(l => l.Id)
+            .ToList();
+    }
 }

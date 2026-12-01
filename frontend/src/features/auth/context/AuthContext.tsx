@@ -1,9 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { authApi } from '../api/authApi';
 import type { AuthUser, LoginRequest, RegisterRequest } from '../types/auth.types';
-import { AUTH_TOKEN_KEY, httpRequest } from '../../../shared/api/httpClient';
-
-const AUTH_USER_KEY = 'campusmarket_user';
+import { AUTH_TOKEN_KEY, AUTH_USER_KEY, httpRequest } from '../../../shared/api/httpClient';
 
 interface AuthContextValue {
     user: AuthUser | null;

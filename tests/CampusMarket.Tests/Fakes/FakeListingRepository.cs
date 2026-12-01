@@ -56,4 +56,17 @@ public sealed class FakeListingRepository : IListingRepository
 
     public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
         Task.FromResult(_items.Remove(id));
+
+    public Task<IReadOnlyList<Listing>> GetFavoritesByMemberAsync(Guid memberId, CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<Listing> favorites = _items.Values
+            .Where(l => l.FavoritedBy.Any(f => f.MemberId == memberId))
+            .OrderByDescending(l => l.FavoritedBy
+                .Where(f => f.MemberId == memberId)
+                .Max(f => f.AddedAt))
+            .ThenBy(l => l.Id)
+            .ToList();
+
+        return Task.FromResult(favorites);
+    }
 }
