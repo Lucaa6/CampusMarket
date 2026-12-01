@@ -11,9 +11,24 @@ namespace CampusMarket.IntegrationTests.Support;
 
 public sealed class CampusMarketFactory : WebApplicationFactory<Program>
 {
-    private readonly SqliteConnection _connection = new("DataSource=:memory:");
+    // A uniquely named, shared in-memory SQLite database. Unlike "DataSource=:memory:"
+    // (one private database tied to a single connection), a shared-cache named database
+    // lets each request open its own connection against the same data. That is what the
+    // reservation concurrency test needs: real parallel requests, each on its own
+    // connection, instead of many requests fighting over one connection (which fails with
+    // "SqliteConnection does not support nested transactions").
+    private readonly string _connectionString =
+        $"DataSource=campusmarket-tests-{Guid.NewGuid():N};Mode=Memory;Cache=Shared";
 
-    public CampusMarketFactory() => _connection.Open();
+    // The in-memory database exists only while at least one connection is open. This
+    // keep-alive connection keeps it alive for the lifetime of the factory.
+    private readonly SqliteConnection _keepAlive;
+
+    public CampusMarketFactory()
+    {
+        _keepAlive = new SqliteConnection(_connectionString);
+        _keepAlive.Open();
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -32,7 +47,8 @@ public sealed class CampusMarketFactory : WebApplicationFactory<Program>
             var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
             if (descriptor != null) services.Remove(descriptor);
 
-            services.AddDbContext<AppDbContext>(options => options.UseSqlite(_connection));
+            // Each DbContext opens its own connection to the shared named database.
+            services.AddDbContext<AppDbContext>(options => options.UseSqlite(_connectionString));
         });
     }
 
@@ -47,6 +63,6 @@ public sealed class CampusMarketFactory : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        if (disposing) _connection.Dispose();
+        if (disposing) _keepAlive.Dispose();
     }
 }
