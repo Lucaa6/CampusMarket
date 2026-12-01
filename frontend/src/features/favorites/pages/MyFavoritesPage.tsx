@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError } from '../../../shared/api/problemDetails';
+import { isStaleSessionError, STALE_SESSION_MESSAGE } from '../../../shared/api/staleSession';
 import { ErrorBanner } from '../../../shared/components/ErrorBanner';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { useAuth } from '../../auth/context/AuthContext';
@@ -9,7 +10,7 @@ import { getListingImage } from '../../listings/utils/listingImages';
 import { favoritesApi } from '../api/favoritesApi';
 
 export function MyFavoritesPage() {
-    const { user, isAuthenticated } = useAuth();
+    const { user, isAuthenticated, logout } = useAuth();
 
     const [items, setItems] = useState<ListingDto[]>([]);
     const [loading, setLoading] = useState(true);
@@ -25,11 +26,16 @@ export function MyFavoritesPage() {
             const res = await favoritesApi.getMine(user.id);
             setItems(res.items);
         } catch (err) {
-            setError(err);
+            if (isStaleSessionError(err)) {
+                logout();
+                setError(new Error(STALE_SESSION_MESSAGE));
+            } else {
+                setError(err);
+            }
         } finally {
             setLoading(false);
         }
-    }, [user?.id]);
+    }, [user?.id, logout]);
 
     useEffect(() => {
         void load();
@@ -43,7 +49,12 @@ export function MyFavoritesPage() {
             await favoritesApi.remove(listingId, user.id);
             setItems((current) => current.filter((l) => l.id !== listingId));
         } catch (err) {
-            setActionError(mapActionError(err));
+            if (isStaleSessionError(err)) {
+                logout();
+                setActionError(new Error(STALE_SESSION_MESSAGE));
+            } else {
+                setActionError(mapActionError(err));
+            }
         } finally {
             setBusyId(null);
         }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError } from '../../../shared/api/problemDetails';
+import { isStaleSessionError, STALE_SESSION_MESSAGE } from '../../../shared/api/staleSession';
 import { ErrorBanner } from '../../../shared/components/ErrorBanner';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { useAuth } from '../../auth/context/AuthContext';
@@ -11,7 +12,7 @@ import { getListingImage } from '../utils/listingImages';
 
 export function ListingDetailsPage() {
     const { id } = useParams<{ id: string }>();
-    const { user, isAuthenticated } = useAuth();
+    const { user, isAuthenticated, logout } = useAuth();
 
     const [listing, setListing] = useState<ListingDto | null>(null);
     const [loading, setLoading] = useState(true);
@@ -72,7 +73,11 @@ export function ListingDetailsPage() {
             }
             setIsFavorite(next);
         } catch (err) {
-            if (err instanceof ApiError && err.status === 409) {
+            if (isStaleSessionError(err)) {
+                // The saved account no longer exists (e.g. DB reset): end the session.
+                logout();
+                setFavoriteError(new Error(STALE_SESSION_MESSAGE));
+            } else if (err instanceof ApiError && err.status === 409) {
                 // Already in / already out: sync to the intended state.
                 setIsFavorite(next);
             } else {
