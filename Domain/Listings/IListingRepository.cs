@@ -18,4 +18,7 @@ public interface IListingRepository
     Task<bool> UpdateAsync(Listing listing, CancellationToken cancellationToken = default);
 
     Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
+
+    // Listings a member marked as favorite, newest first. Used by GetMyFavorites.
+    Task<IReadOnlyList<Listing>> GetFavoritesByMemberAsync(Guid memberId, CancellationToken cancellationToken = default);
 }

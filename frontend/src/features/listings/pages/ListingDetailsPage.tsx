@@ -4,6 +4,7 @@ import { ApiError } from '../../../shared/api/problemDetails';
 import { ErrorBanner } from '../../../shared/components/ErrorBanner';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { useAuth } from '../../auth/context/AuthContext';
+import { favoritesApi } from '../../favorites/api/favoritesApi';
 import { listingsApi } from '../api/listingsApi';
 import { getListingPrice, type ListingDto } from '../types/listing.types';
 import { getListingImage } from '../utils/listingImages';
@@ -23,6 +24,10 @@ export function ListingDetailsPage() {
     const [publishing, setPublishing] = useState(false);
     const [publishError, setPublishError] = useState<unknown>(null);
 
+    const [isFavorite, setIsFavorite] = useState(false);
+    const [favoriteBusy, setFavoriteBusy] = useState(false);
+    const [favoriteError, setFavoriteError] = useState<unknown>(null);
+
     useEffect(() => {
         if (!id) return;
         setLoading(true);
@@ -32,6 +37,51 @@ export function ListingDetailsPage() {
             .catch(setError)
             .finally(() => setLoading(false));
     }, [id]);
+
+    // Know whether this listing is already in the current member's favorites,
+    // so the heart renders in the right state.
+    useEffect(() => {
+        if (!id || !user?.id) {
+            setIsFavorite(false);
+            return;
+        }
+        let cancelled = false;
+        favoritesApi
+            .getMine(user.id)
+            .then((res) => {
+                if (!cancelled) setIsFavorite(res.items.some((l) => l.id === id));
+            })
+            .catch(() => {
+                // Non-blocking: if we can't read favorites, leave the heart off.
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [id, user?.id]);
+
+    const handleToggleFavorite = async () => {
+        if (!listing || !user?.id) return;
+        setFavoriteBusy(true);
+        setFavoriteError(null);
+        const next = !isFavorite;
+        try {
+            if (next) {
+                await favoritesApi.add(listing.id, user.id);
+            } else {
+                await favoritesApi.remove(listing.id, user.id);
+            }
+            setIsFavorite(next);
+        } catch (err) {
+            if (err instanceof ApiError && err.status === 409) {
+                // Already in / already out: sync to the intended state.
+                setIsFavorite(next);
+            } else {
+                setFavoriteError(err);
+            }
+        } finally {
+            setFavoriteBusy(false);
+        }
+    };
 
     const handlePublish = async () => {
         if (!listing) return;
@@ -134,6 +184,26 @@ export function ListingDetailsPage() {
                                 {listing.title}
                             </h1>
 
+                            {isAuthenticated && !isOwnListing && (
+                                <button
+                                    onClick={handleToggleFavorite}
+                                    disabled={favoriteBusy}
+                                    aria-pressed={isFavorite}
+                                    className={`mt-3 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                                        isFavorite
+                                            ? 'border-rose-200 bg-rose-50/90 text-rose-700 hover:bg-rose-100'
+                                            : 'border-zinc-300/80 bg-white/75 text-zinc-800 hover:bg-white'
+                                    }`}
+                                >
+                                    <span aria-hidden="true">{isFavorite ? '❤️' : '🤍'}</span>
+                                    {favoriteBusy
+                                        ? 'Se procesează...'
+                                        : isFavorite
+                                            ? 'Salvat la favorite'
+                                            : 'Adaugă la favorite'}
+                                </button>
+                            )}
+
                             <p className="mt-2 text-3xl font-semibold text-zinc-950">
                                 {amount} {currency}
                             </p>
@@ -155,7 +225,7 @@ export function ListingDetailsPage() {
                         </div>
 
                         <div className="mt-6 space-y-3">
-                            <ErrorBanner error={reserveError ?? publishError} />
+                            <ErrorBanner error={reserveError ?? publishError ?? favoriteError} />
 
                             {reserveSuccess && (
                                 <div className="rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-sm font-medium text-emerald-800">

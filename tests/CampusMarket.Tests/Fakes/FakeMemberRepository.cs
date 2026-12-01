@@ -1,3 +1,4 @@
+using CampusMarket.Domain.Common;
 using CampusMarket.Domain.Members;
 
 namespace CampusMarket.Tests.Fakes;
@@ -9,6 +10,9 @@ public sealed class FakeMemberRepository : IMemberRepository
     public bool RejectAdds { get; set; }
 
     public Exception? AddException { get; set; }
+
+    // When set, the next Update simulates losing a concurrency race.
+    public bool ThrowConflictOnUpdate { get; set; }
 
     public Task<bool> AddAsync(Member member, CancellationToken cancellationToken = default)
     {
@@ -34,6 +38,9 @@ public sealed class FakeMemberRepository : IMemberRepository
 
     public Task<bool> UpdateAsync(Member member, CancellationToken cancellationToken = default)
     {
+        if (ThrowConflictOnUpdate)
+            throw new ConcurrencyConflictException();
+
         if (!_items.ContainsKey(member.Id))
             return Task.FromResult(false);
 

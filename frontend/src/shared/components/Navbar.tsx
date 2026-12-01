@@ -45,6 +45,9 @@ export function Navbar() {
                             <NavLink to="/my-reservations" className={navLinkClass}>
                                 Rezervările mele
                             </NavLink>
+                            <NavLink to="/my-favorites" className={navLinkClass}>
+                                Favorite
+                            </NavLink>
                         </>
                     )}
                 </nav>

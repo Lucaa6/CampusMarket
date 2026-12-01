@@ -111,6 +111,21 @@ export const listingsApi = {
             body: { buyerId },
         }),
 
+    addFavorite: (listingId: string, memberId: string) =>
+        httpRequest<{ listingId: string; memberId: string }>(
+            `/listings/${listingId}/favorite`,
+            {
+                method: 'POST',
+                body: { memberId },
+            }
+        ),
+
+    removeFavorite: (listingId: string, memberId: string) =>
+        httpRequest<void>(`/listings/${listingId}/favorite`, {
+            method: 'DELETE',
+            body: { memberId },
+        }),
+
     create: (data: CreateListingRequest) =>
         httpRequest<ListingDto>('/listings', {
             method: 'POST',

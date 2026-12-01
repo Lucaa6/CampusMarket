@@ -85,4 +85,16 @@ public sealed class EfListingRepository : IListingRepository
         await _db.SaveChangesOrConflictAsync(cancellationToken);
         return true;
     }
+
+    public async Task<IReadOnlyList<Listing>> GetFavoritesByMemberAsync(Guid memberId, CancellationToken cancellationToken = default)
+    {
+        // Join the favorites of this member back to the listings, newest favorite first.
+        return await _db.Listings
+            .Where(l => l.FavoritedBy.Any(f => f.MemberId == memberId))
+            .OrderByDescending(l => l.FavoritedBy
+                .Where(f => f.MemberId == memberId)
+                .Max(f => f.AddedAt))
+            .ThenBy(l => l.Id)
+            .ToListAsync(cancellationToken);
+    }
 }

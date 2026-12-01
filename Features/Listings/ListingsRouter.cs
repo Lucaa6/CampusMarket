@@ -1,9 +1,11 @@
+using CampusMarket.Features.Listings.AddFavorite;
 using CampusMarket.Features.Listings.ConfirmSale;
 using CampusMarket.Features.Listings.CreateListing;
 using CampusMarket.Features.Listings.DeleteListing;
 using CampusMarket.Features.Listings.GetListingById;
 using CampusMarket.Features.Listings.GetListings;
 using CampusMarket.Features.Listings.PublishListing;
+using CampusMarket.Features.Listings.RemoveFavorite;
 using CampusMarket.Features.Listings.ReserveListing;
 using CampusMarket.Features.Listings.UpdateListing;
 using CampusMarket.Features.Listings.PriceSuggestion;
@@ -25,6 +27,8 @@ public static class ListingsRouter
         ReserveListingEndpoint.Map(group);
         ConfirmSaleEndpoint.Map(group);
         SuggestPriceEndpoint.Map(group);
+        AddFavoriteEndpoint.Map(group);
+        RemoveFavoriteEndpoint.Map(group);
         
         return app;
     }
