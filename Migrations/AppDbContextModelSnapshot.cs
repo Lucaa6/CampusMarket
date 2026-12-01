@@ -40,6 +40,10 @@ namespace CampusMarket.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
                     b.Property<Guid>("SellerId")
                         .HasColumnType("TEXT");
 

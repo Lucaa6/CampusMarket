@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ErrorBanner } from '../../../shared/components/ErrorBanner';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { Pagination } from '../../../shared/components/Pagination';
@@ -20,7 +21,7 @@ const INITIAL_FILTERS: ListingFilters = {
 };
 
 export function CatalogPage() {
-    const { user, isAuthenticated } = useAuth();
+    const { user } = useAuth();
     const [filters, setFilters] = useState<ListingFilters>(INITIAL_FILTERS);
     const [items, setItems] = useState<ListingDto[]>([]);
     const [totalCount, setTotalCount] = useState(0);
@@ -53,19 +54,30 @@ export function CatalogPage() {
     }, [filters, user?.id]);
 
     return (
-        <div>
-            <div className="mb-6 flex items-center justify-between">
+        <div className="pt-2">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Catalog anunțuri</h1>
+                    <h1 className="text-3xl font-extrabold tracking-tight text-zinc-950">
+                        Catalog anunțuri
+                    </h1>
+                    <p className="mt-1 text-sm text-zinc-600">
+                        Cărți, laptopuri și echipamente verificate din campus •{' '}
+                        <strong className="font-semibold text-zinc-800">{totalCount} rezultate</strong>
+                    </p>
                 </div>
-                <span className="text-sm text-gray-500">{totalCount} rezultate</span>
+
+                <Link
+                    to="/listings/new"
+                    className="rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800"
+                >
+                    + Adaugă anunț
+                </Link>
             </div>
 
             <FilterBar
                 filters={filters}
                 onChange={setFilters}
                 onReset={() => setFilters(INITIAL_FILTERS)}
-                isAuthenticated={isAuthenticated}
             />
 
             <ErrorBanner error={error} />
@@ -73,12 +85,12 @@ export function CatalogPage() {
             {loading ? (
                 <LoadingSpinner label="Se încarcă anunțurile..." />
             ) : items.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-gray-300 bg-white py-16 text-center text-gray-500">
+                <div className="glass-card rounded-3xl py-16 text-center text-sm text-zinc-600">
                     Nu s-au găsit anunțuri pentru filtrele selectate.
                 </div>
             ) : (
                 <>
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         {items.map((listing) => (
                             <ListingCard key={listing.id} listing={listing} />
                         ))}

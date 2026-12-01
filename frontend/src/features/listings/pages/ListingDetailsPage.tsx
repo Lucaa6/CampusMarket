@@ -6,6 +6,7 @@ import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { useAuth } from '../../auth/context/AuthContext';
 import { listingsApi } from '../api/listingsApi';
 import { getListingPrice, type ListingDto } from '../types/listing.types';
+import { getListingImage } from '../utils/listingImages';
 
 export function ListingDetailsPage() {
     const { id } = useParams<{ id: string }>();
@@ -18,6 +19,7 @@ export function ListingDetailsPage() {
     const [reserving, setReserving] = useState(false);
     const [reserveError, setReserveError] = useState<unknown>(null);
     const [reserveSuccess, setReserveSuccess] = useState(false);
+
     const [publishing, setPublishing] = useState(false);
     const [publishError, setPublishError] = useState<unknown>(null);
 
@@ -30,6 +32,20 @@ export function ListingDetailsPage() {
             .catch(setError)
             .finally(() => setLoading(false));
     }, [id]);
+
+    const handlePublish = async () => {
+        if (!listing) return;
+        setPublishing(true);
+        setPublishError(null);
+        try {
+            await listingsApi.publish(listing.id);
+            setListing({ ...listing, status: 'Active' });
+        } catch (err) {
+            setPublishError(err);
+        } finally {
+            setPublishing(false);
+        }
+    };
 
     const handleReserve = async () => {
         if (!listing || !user?.id) return;
@@ -56,107 +72,133 @@ export function ListingDetailsPage() {
         }
     };
 
-    const handlePublish = async () => {
-        if (!listing) return;
-        setPublishing(true);
-        setPublishError(null);
-
-        try {
-            const updated = await listingsApi.publish(listing.id);
-            setListing({ ...listing, status: updated.status });
-        } catch (err) {
-            setPublishError(err);
-        } finally {
-            setPublishing(false);
-        }
-    };
-
     if (loading) return <LoadingSpinner label="Se încarcă detaliile anunțului..." />;
     if (error) return <ErrorBanner error={error} />;
-    if (!listing) return <p className="text-gray-600">Anunțul nu a fost găsit.</p>;
+    if (!listing) return <p className="text-zinc-600">Anunțul nu a fost găsit.</p>;
 
     const isOwnListing = user?.id === listing.sellerId;
     const canReserve = isAuthenticated && listing.status === 'Active' && !isOwnListing;
+    const { amount, currency } = getListingPrice(listing);
+    const imageUrl = getListingImage(listing);
 
     return (
-        <div className="mx-auto max-w-2xl">
-            <Link to="/" className="text-sm font-medium text-blue-600 hover:underline">
+        <div className="mx-auto max-w-4xl pt-2">
+            <Link
+                to="/catalog"
+                className="text-sm font-medium text-zinc-600 transition hover:text-zinc-950"
+            >
                 ← Înapoi la catalog
             </Link>
 
-            <div className="mt-4 rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
-                <div className="flex items-center justify-between">
-          <span className="rounded-md bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
-            {listing.category}
-          </span>
-                    <span className="rounded-md bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-800">
-            Status: {listing.status}
-          </span>
-                </div>
-
-                <h1 className="mt-4 text-3xl font-bold text-gray-900">{listing.title}</h1>
-
-                <p className="mt-2 text-2xl font-bold text-blue-600">
-                    {getListingPrice(listing).amount} {getListingPrice(listing).currency}
-                </p>
-
-                <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-gray-100 pt-4 text-sm">
-                    <div>
-                        <dt className="text-gray-500">Condiție</dt>
-                        <dd className="font-medium text-gray-900">{listing.condition}</dd>
+            <div className="glass-card mt-4 overflow-hidden rounded-3xl p-5 sm:p-8">
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+                    <div className="md:col-span-6">
+                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-orange-100/70 via-white to-violet-100/70">
+                            {imageUrl ? (
+                                <img
+                                    src={imageUrl}
+                                    alt={listing.title}
+                                    className="h-full w-full object-cover"
+                                />
+                            ) : (
+                                <div className="flex h-full flex-col items-center justify-center gap-2 text-zinc-400">
+                                    <span className="text-5xl">📷</span>
+                                    <span className="text-xs font-medium">Fără fotografie atașată</span>
+                                </div>
+                            )}
+                        </div>
                     </div>
-                    {listing.ageInMonths !== undefined && (
+
+                    <div className="flex flex-col justify-between md:col-span-6">
                         <div>
-                            <dt className="text-gray-500">Vechime</dt>
-                            <dd className="font-medium text-gray-900">{listing.ageInMonths} luni</dd>
-                        </div>
-                    )}
-                </dl>
-
-                <div className="mt-6 space-y-3">
-                    <ErrorBanner error={reserveError ?? publishError} />
-
-                    {reserveSuccess && (
-                        <div className="rounded-lg border border-green-300 bg-green-50 p-4 text-sm font-medium text-green-800">
-                            Anunțul a fost rezervat cu succes! Rezervarea este valabilă 48 de ore.
-                        </div>
-                    )}
-
-                    {!isAuthenticated ? (
-                        <p className="text-sm text-gray-600">
-                            <Link to="/login" className="font-medium text-blue-600 hover:underline">
-                                Autentifică-te
-                            </Link>{' '}
-                            pentru a putea rezerva acest anunț.
-                        </p>
-                    ) : isOwnListing ? (
-                        <div className="space-y-3">
-                            {listing.status === 'Draft' && (
-                                <button
-                                    onClick={handlePublish}
-                                    disabled={publishing}
-                                    className="w-full rounded-lg bg-green-600 py-3 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+                            <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-white/85 px-3 py-1 text-xs font-semibold text-zinc-800 shadow-sm">
+                  {listing.category}
+                </span>
+                                <span
+                                    className={`rounded-full px-3 py-1 text-xs font-semibold text-white ${
+                                        listing.status === 'Active'
+                                            ? 'bg-emerald-500/90'
+                                            : listing.status === 'Reserved'
+                                                ? 'bg-amber-500/90'
+                                                : listing.status === 'Draft'
+                                                    ? 'bg-violet-500/90'
+                                                    : 'bg-zinc-700/85'
+                                    }`}
                                 >
-                                    {publishing ? 'Se publică...' : 'Publică anunțul'}
+                  {listing.status}
+                </span>
+                            </div>
+
+                            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-zinc-950 sm:text-3xl">
+                                {listing.title}
+                            </h1>
+
+                            <p className="mt-2 text-3xl font-semibold text-zinc-950">
+                                {amount} {currency}
+                            </p>
+
+                            <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-zinc-200/70 pt-4 text-sm">
+                                <div>
+                                    <dt className="text-xs text-zinc-500">Stare</dt>
+                                    <dd className="mt-0.5 font-semibold text-zinc-900">{listing.condition}</dd>
+                                </div>
+                                {listing.ageInMonths !== undefined && (
+                                    <div>
+                                        <dt className="text-xs text-zinc-500">Vechime</dt>
+                                        <dd className="mt-0.5 font-semibold text-zinc-900">
+                                            {listing.ageInMonths} luni
+                                        </dd>
+                                    </div>
+                                )}
+                            </dl>
+                        </div>
+
+                        <div className="mt-6 space-y-3">
+                            <ErrorBanner error={reserveError ?? publishError} />
+
+                            {reserveSuccess && (
+                                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-sm font-medium text-emerald-800">
+                                    Anunțul a fost rezervat cu succes! Rezervarea este valabilă 48 de ore.
+                                </div>
+                            )}
+
+                            {!isAuthenticated ? (
+                                <p className="rounded-2xl bg-white/60 p-3.5 text-sm text-zinc-600">
+                                    <Link to="/login" className="font-semibold text-zinc-950 underline">
+                                        Autentifică-te
+                                    </Link>{' '}
+                                    pentru a putea rezerva acest anunț.
+                                </p>
+                            ) : isOwnListing ? (
+                                listing.status === 'Draft' ? (
+                                    <button
+                                        onClick={handlePublish}
+                                        disabled={publishing}
+                                        className="w-full rounded-full bg-emerald-600 py-3.5 text-sm font-semibold text-white shadow-md transition hover:bg-emerald-700 disabled:opacity-50"
+                                    >
+                                        {publishing ? 'Se publică...' : 'Publică anunțul (Draft → Active)'}
+                                    </button>
+                                ) : (
+                                    <p className="rounded-2xl bg-white/60 p-3.5 text-sm text-zinc-500">
+                                        Acesta este anunțul tău — nu îl poți rezerva.
+                                    </p>
+                                )
+                            ) : (
+                                <button
+                                    onClick={handleReserve}
+                                    disabled={!canReserve || reserving}
+                                    className="w-full rounded-full bg-zinc-900 py-3.5 text-sm font-semibold text-white shadow-md transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45"
+                                >
+                                    {reserving
+                                        ? 'Se rezervă...'
+                                        : listing.status === 'Active'
+                                            ? 'Rezervă anunțul (48h)'
+                                            : `Indisponibil (${listing.status})`}
                                 </button>
                             )}
-                            <p className="text-sm text-gray-500">
-                                Acesta este anunțul tău — nu îl poți rezerva.
-                            </p>
                         </div>
-                    ) : (
-                        <button
-                            onClick={handleReserve}
-                            disabled={!canReserve || reserving}
-                            className="w-full rounded-lg bg-blue-600 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            {reserving
-                                ? 'Se rezervă...'
-                                : listing.status === 'Active'
-                                    ? 'Rezervă anunțul (48h)'
-                                    : `Indisponibil (${listing.status})`}
-                        </button>
-                    )}
+                    </div>
                 </div>
             </div>
         </div>

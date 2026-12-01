@@ -14,10 +14,11 @@ public sealed record GetListingByIdResponse(
     ListingStatus Status,
     int Version,
     DateTimeOffset CreatedAt,
-    int FavoritedByCount)
+    int FavoritedByCount,
+    string? ImageUrl)
 {
     public static GetListingByIdResponse From(Listing l) => new(
         l.Id, l.SellerId, l.Title, l.Category, l.Condition, l.AgeInMonths,
         MoneyResponse.From(l.AskingPrice), l.Status, l.Version, l.CreatedAt,
-        l.FavoritedBy.Count);
+        l.FavoritedBy.Count,l.ImageUrl);
 }

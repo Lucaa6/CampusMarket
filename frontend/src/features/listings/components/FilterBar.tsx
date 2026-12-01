@@ -9,42 +9,49 @@ interface FilterBarProps {
     includeSold?: boolean;
 }
 
-const CATEGORIES = ['Laptops', 'Books', 'Electronics', 'Textbooks', 'Lab Equipment', 'Problem Sets', 'Other'];
-const PUBLIC_STATUSES: ListingStatus[] = ['Active', 'Reserved'];
-const AUTH_STATUSES: ListingStatus[] = ['Active', 'Reserved', 'Draft'];
-const OWN_STATUSES: ListingStatus[] = ['Active', 'Reserved', 'Draft', 'Sold'];
+const CATEGORIES = [
+    'Laptops',
+    'Books',
+    'Electronics',
+    'Textbooks',
+    'Lab Equipment',
+    'Problem Sets',
+    'Other',
+];
 const CONDITIONS: ListingCondition[] = ['New', 'Good', 'Worn'];
 
 export function FilterBar({
-    filters,
-    onChange,
-    onReset,
-    isAuthenticated = false,
-    includeSold = false,
-}: FilterBarProps) {
-    const statuses = includeSold
-        ? OWN_STATUSES
-        : isAuthenticated
-            ? AUTH_STATUSES
-            : PUBLIC_STATUSES;
+                              filters,
+                              onChange,
+                              onReset,
+                              isAuthenticated = false,
+                              includeSold = false,
+                          }: FilterBarProps) {
     const update = (patch: Partial<ListingFilters>) =>
         onChange({ ...filters, ...patch, page: 1 });
 
+    const statuses: ListingStatus[] = [
+        ...(isAuthenticated ? (['Draft'] as ListingStatus[]) : []),
+        'Active',
+        'Reserved',
+        ...(includeSold ? (['Sold'] as ListingStatus[]) : []),
+    ];
+
     return (
-        <div className="mb-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="glass-card mb-8 rounded-3xl p-4 sm:p-5">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
                 <input
                     type="text"
                     value={filters.search}
                     onChange={(e) => update({ search: e.target.value })}
                     placeholder="Caută după titlu..."
-                    className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none lg:col-span-2"
+                    className="glass-input rounded-2xl px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 lg:col-span-2"
                 />
 
                 <select
                     value={filters.category}
                     onChange={(e) => update({ category: e.target.value })}
-                    className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                    className="glass-input rounded-2xl px-3 py-2.5 text-sm text-zinc-800"
                 >
                     <option value="">Toate categoriile</option>
                     {CATEGORIES.map((c) => (
@@ -57,9 +64,9 @@ export function FilterBar({
                 <select
                     value={filters.condition}
                     onChange={(e) => update({ condition: e.target.value as ListingCondition | '' })}
-                    className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                    className="glass-input rounded-2xl px-3 py-2.5 text-sm text-zinc-800"
                 >
-                    <option value="">Orice condiție</option>
+                    <option value="">Orice stare</option>
                     {CONDITIONS.map((c) => (
                         <option key={c} value={c}>
                             {c}
@@ -70,7 +77,7 @@ export function FilterBar({
                 <select
                     value={filters.status}
                     onChange={(e) => update({ status: e.target.value as ListingStatus | '' })}
-                    className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                    className="glass-input rounded-2xl px-3 py-2.5 text-sm text-zinc-800"
                 >
                     <option value="">Orice status</option>
                     {statuses.map((s) => (
@@ -86,7 +93,7 @@ export function FilterBar({
                     value={filters.minPrice}
                     onChange={(e) => update({ minPrice: e.target.value })}
                     placeholder="Preț min"
-                    className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                    className="glass-input rounded-2xl px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400"
                 />
 
                 <input
@@ -95,7 +102,7 @@ export function FilterBar({
                     value={filters.maxPrice}
                     onChange={(e) => update({ maxPrice: e.target.value })}
                     placeholder="Preț max"
-                    className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                    className="glass-input rounded-2xl px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400"
                 />
             </div>
 
@@ -103,7 +110,7 @@ export function FilterBar({
                 <button
                     type="button"
                     onClick={onReset}
-                    className="text-xs font-medium text-gray-500 hover:text-blue-600"
+                    className="text-xs font-semibold text-zinc-500 transition hover:text-zinc-900"
                 >
                     Resetează filtrele
                 </button>

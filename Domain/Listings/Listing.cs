@@ -16,6 +16,7 @@ public sealed class Listing
     public ListingStatus Status { get; private set; }
     public int Version { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
+    public string? ImageUrl { get; private set; }
 
     public IReadOnlyList<FavoriteListing> FavoritedBy => _favoritedBy.AsReadOnly();
     private Listing() { }
@@ -26,7 +27,8 @@ public sealed class Listing
         ListingCondition condition,
         int ageInMonths,
         Money askingPrice,
-        DateTimeOffset? createdAt = null)
+        DateTimeOffset? createdAt = null,
+        string? imageUrl = null)
     {
         if (sellerId == Guid.Empty)
             throw new ArgumentException("SellerId cannot be empty.");
@@ -43,6 +45,7 @@ public sealed class Listing
         Status = ListingStatus.Draft;
         Version = 1;
         CreatedAt = createdAt ?? DateTimeOffset.UtcNow;
+        ImageUrl = string.IsNullOrWhiteSpace(imageUrl) ? null : imageUrl.Trim();
     }
 
     public void UpdateDetails(

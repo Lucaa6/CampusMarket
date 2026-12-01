@@ -21,7 +21,8 @@ public static class CreateListingEndpoint
             request.Condition,
             request.AgeInMonths,
             request.Price,
-            request.Currency);
+            request.Currency,
+            request.ImageUrl);
 
         var result = await handler.HandleAsync(command, cancellationToken);
 

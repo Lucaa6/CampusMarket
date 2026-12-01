@@ -6,6 +6,7 @@ import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { useAuth } from '../../auth/context/AuthContext';
 import { listingsApi } from '../../listings/api/listingsApi';
 import { getListingPrice, type ListingDto } from '../../listings/types/listing.types';
+import { getListingImage } from '../../listings/utils/listingImages';
 import { reservationsApi } from '../api/reservationsApi';
 import { getTimeRemaining } from '../lib/timeRemaining';
 import type { ReservationItemDto } from '../types/reservation.types';
@@ -24,7 +25,6 @@ export function MyReservationsPage() {
     const [actionError, setActionError] = useState<unknown>(null);
     const [busyId, setBusyId] = useState<string | null>(null);
 
-    // Ceas care reîmprospătează "timpul rămas" o dată pe minut.
     const [now, setNow] = useState(() => new Date());
     useEffect(() => {
         const timer = setInterval(() => setNow(new Date()), 60_000);
@@ -87,12 +87,20 @@ export function MyReservationsPage() {
 
     if (!isAuthenticated) {
         return (
-            <p className="text-sm text-gray-600">
-                <Link to="/login" className="font-medium text-blue-600 hover:underline">
+            <div className="glass-card mx-auto mt-10 max-w-md rounded-3xl p-8 text-center">
+                <h1 className="text-2xl font-extrabold tracking-tight text-zinc-950">
+                    Rezervările mele
+                </h1>
+                <p className="mt-2 text-sm text-zinc-600">
+                    Autentifică-te pentru a-ți vedea și gestiona rezervările.
+                </p>
+                <Link
+                    to="/login"
+                    className="mt-6 inline-block rounded-full bg-zinc-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800"
+                >
                     Autentifică-te
-                </Link>{' '}
-                pentru a-ți vedea rezervările.
-            </p>
+                </Link>
+            </div>
         );
     }
 
@@ -103,9 +111,11 @@ export function MyReservationsPage() {
     const pastRows = rows.filter((r) => r.reservation.status !== 'Active');
 
     return (
-        <div className="mx-auto max-w-3xl">
-            <h1 className="text-2xl font-bold text-gray-900">Rezervările mele</h1>
-            <p className="mt-1 text-sm text-gray-500">
+        <div className="mx-auto max-w-3xl pt-2">
+            <h1 className="text-3xl font-extrabold tracking-tight text-zinc-950">
+                Rezervările mele
+            </h1>
+            <p className="mt-1 text-sm text-zinc-600">
                 O rezervare este valabilă 48 de ore. După acest termen expiră automat și anunțul
                 redevine disponibil.
             </p>
@@ -114,73 +124,92 @@ export function MyReservationsPage() {
                 <ErrorBanner error={actionError} />
             </div>
 
-            <section className="mt-4 space-y-3">
-                <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">
+            <section className="mt-6 space-y-4">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
                     Active ({activeRows.length})
                 </h2>
 
                 {activeRows.length === 0 ? (
-                    <p className="rounded-lg border border-dashed border-gray-300 bg-white p-6 text-center text-sm text-gray-500">
+                    <div className="glass-card rounded-3xl p-8 text-center text-sm text-zinc-600">
                         Nu ai rezervări active. Caută ceva în{' '}
-                        <Link to="/" className="font-medium text-blue-600 hover:underline">
+                        <Link to="/catalog" className="font-semibold text-zinc-950 underline">
                             catalog
                         </Link>
                         .
-                    </p>
+                    </div>
                 ) : (
                     activeRows.map(({ reservation, listing }) => {
                         const remaining = getTimeRemaining(reservation.expiresAt, now);
                         const isSeller = !!listing && user?.id === listing.sellerId;
                         const busy = busyId === reservation.id;
+                        const imageUrl = listing ? getListingImage(listing) : undefined;
 
                         return (
                             <article
                                 key={reservation.id}
-                                className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+                                className="glass-card rounded-3xl p-5 transition hover:bg-white/80"
                             >
-                                <div className="flex items-start justify-between gap-4">
-                                    <div>
-                                        <Link
-                                            to={`/listings/${reservation.listingId}`}
-                                            className="font-semibold text-gray-900 hover:text-blue-600"
-                                        >
-                                            {listing?.title ?? 'Anunț indisponibil'}
-                                        </Link>
-                                        {listing && (
-                                            <p className="mt-1 text-sm text-gray-500">
-                                                {listing.category} ·{' '}
-                                                {getListingPrice(listing).amount}{' '}
-                                                {getListingPrice(listing).currency}
-                                            </p>
-                                        )}
+                                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                                    <div className="flex items-start gap-4">
+                                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-orange-100/70 via-white to-violet-100/70">
+                                            {imageUrl ? (
+                                                <img
+                                                    src={imageUrl}
+                                                    alt={listing?.title ?? 'Produs'}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            ) : (
+                                                <div className="flex h-full w-full items-center justify-center text-2xl text-zinc-400">
+                                                    📦
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div>
+                                            <Link
+                                                to={`/listings/${reservation.listingId}`}
+                                                className="text-base font-bold text-zinc-950 transition hover:underline"
+                                            >
+                                                {listing?.title ?? 'Anunț indisponibil'}
+                                            </Link>
+                                            {listing && (
+                                                <p className="mt-1 text-sm text-zinc-600">
+                                                    <span className="font-medium text-zinc-700">{listing.category}</span>
+                                                    {' · '}
+                                                    <strong className="font-bold text-zinc-950">
+                                                        {getListingPrice(listing).amount}{' '}
+                                                        {getListingPrice(listing).currency}
+                                                    </strong>
+                                                </p>
+                                            )}
+                                        </div>
                                     </div>
+
                                     <span
-                                        className={`shrink-0 rounded-md px-3 py-1 text-xs font-semibold ${
+                                        className={`shrink-0 self-start rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-md ${
                                             remaining.expired
-                                                ? 'bg-red-50 text-red-700'
-                                                : 'bg-amber-50 text-amber-700'
+                                                ? 'bg-rose-100/90 text-rose-700'
+                                                : 'bg-amber-100/90 text-amber-800'
                                         }`}
                                     >
-                                        {remaining.label}
-                                    </span>
+                    {remaining.label}
+                  </span>
                                 </div>
 
-                                <div className="mt-4 flex gap-3">
+                                <div className="mt-4 flex flex-wrap gap-2.5 border-t border-zinc-200/60 pt-4">
                                     <button
                                         onClick={() => handleCancel(reservation.id)}
                                         disabled={busy}
-                                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="rounded-full border border-zinc-300/80 bg-white/75 px-4 py-2 text-xs font-semibold text-zinc-800 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         {busy ? 'Se procesează...' : 'Anulează rezervarea'}
                                     </button>
 
                                     {isSeller && listing && (
                                         <button
-                                            onClick={() =>
-                                                handleConfirmSale(reservation.id, listing.id)
-                                            }
+                                            onClick={() => handleConfirmSale(reservation.id, listing.id)}
                                             disabled={busy}
-                                            className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                            className="rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             {busy ? 'Se procesează...' : 'Confirmă vânzarea'}
                                         </button>
@@ -193,21 +222,24 @@ export function MyReservationsPage() {
             </section>
 
             {pastRows.length > 0 && (
-                <section className="mt-8 space-y-3">
-                    <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">
+                <section className="mt-10 space-y-3">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
                         Istoric ({pastRows.length})
                     </h2>
                     {pastRows.map(({ reservation, listing }) => (
                         <article
                             key={reservation.id}
-                            className="flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50 px-5 py-3"
+                            className="glass-card flex items-center justify-between rounded-2xl px-5 py-3.5 opacity-80"
                         >
-                            <span className="text-sm text-gray-700">
+                            <Link
+                                to={`/listings/${reservation.listingId}`}
+                                className="text-sm font-medium text-zinc-800 hover:underline"
+                            >
                                 {listing?.title ?? 'Anunț indisponibil'}
-                            </span>
-                            <span className="rounded-md bg-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700">
-                                {reservation.status}
-                            </span>
+                            </Link>
+                            <span className="rounded-full bg-zinc-200/80 px-3 py-1 text-xs font-semibold text-zinc-700">
+                {reservation.status}
+              </span>
                         </article>
                     ))}
                 </section>
@@ -228,8 +260,7 @@ function mapActionError(err: unknown): unknown {
         }
         if (err.status === 400) {
             return new Error(
-                err.detail ??
-                    'Acțiunea nu este permisă pentru starea curentă a rezervării.'
+                err.detail ?? 'Acțiunea nu este permisă pentru starea curentă a rezervării.'
             );
         }
     }

@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { Layout } from './Layout';
+import { HomePage } from '../features/home/pages/HomePage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { ProfilePage } from '../features/auth/pages/ProfilePage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
@@ -14,7 +15,8 @@ export const router = createBrowserRouter([
         path: '/',
         element: <Layout />,
         children: [
-            { index: true, element: <CatalogPage /> },
+            { index: true, element: <HomePage /> },
+            { path: 'catalog', element: <CatalogPage /> },
             { path: 'listings/new', element: <CreateListingPage /> },
             { path: 'listings/:id', element: <ListingDetailsPage /> },
             { path: 'my-listings', element: <MyListingsPage /> },

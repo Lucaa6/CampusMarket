@@ -19,7 +19,7 @@ export function LoginPage() {
 
         try {
             await login({ email: email.trim(), password });
-            navigate('/');
+            navigate('/catalog');
         } catch (err) {
             setError(err);
         } finally {
@@ -28,9 +28,11 @@ export function LoginPage() {
     };
 
     return (
-        <div className="mx-auto max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
-            <h1 className="text-2xl font-bold text-gray-900">Autentificare</h1>
-            <p className="mt-1 text-sm text-gray-600">
+        <div className="glass-card mx-auto mt-8 max-w-md rounded-3xl p-8">
+            <h1 className="text-2xl font-extrabold tracking-tight text-zinc-950">
+                Bine ai revenit
+            </h1>
+            <p className="mt-1 text-sm text-zinc-600">
                 Intră în contul tău CampusMarket.
             </p>
 
@@ -38,38 +40,38 @@ export function LoginPage() {
                 <ErrorBanner error={error} />
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Email</label>
+                    <label className="block text-sm font-medium text-zinc-800">Email</label>
                     <input
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="nume@campus.ro"
-                        className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                        className="glass-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400"
                     />
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Parolă</label>
+                    <label className="block text-sm font-medium text-zinc-800">Parolă</label>
                     <input
                         type="password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                        className="glass-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm text-zinc-900"
                     />
                 </div>
 
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                    className="w-full rounded-full bg-zinc-900 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-zinc-800 disabled:opacity-50"
                 >
                     {submitting ? 'Se autentifică...' : 'Intră în cont'}
                 </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-gray-600">
+            <p className="mt-6 text-center text-sm text-zinc-600">
                 Nu ai cont?{' '}
-                <Link to="/register" className="font-medium text-blue-600 hover:underline">
+                <Link to="/register" className="font-semibold text-zinc-950 hover:underline">
                     Creează unul aici
                 </Link>
             </p>

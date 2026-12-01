@@ -31,9 +31,8 @@ export function RegisterPage() {
                 email: email.trim(),
                 password,
             });
-            // Auto-login imediat după înregistrare
             await login({ email: email.trim(), password });
-            navigate('/');
+            navigate('/catalog');
         } catch (err) {
             setError(err);
         } finally {
@@ -42,10 +41,12 @@ export function RegisterPage() {
     };
 
     return (
-        <div className="mx-auto max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
-            <h1 className="text-2xl font-bold text-gray-900">Cont nou</h1>
-            <p className="mt-1 text-sm text-gray-600">
-                Înregistrează-te pentru a cumpăra și vinde în campus.
+        <div className="glass-card mx-auto mt-8 max-w-md rounded-3xl p-8">
+            <h1 className="text-2xl font-extrabold tracking-tight text-zinc-950">
+                Creează cont
+            </h1>
+            <p className="mt-1 text-sm text-zinc-600">
+                Alătură-te comunității CampusMarket.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -53,62 +54,62 @@ export function RegisterPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Prenume</label>
+                        <label className="block text-sm font-medium text-zinc-800">Prenume</label>
                         <input
                             type="text"
                             required
                             value={firstName}
                             onChange={(e) => setFirstName(e.target.value)}
-                            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                            className="glass-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm text-zinc-900"
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Nume</label>
+                        <label className="block text-sm font-medium text-zinc-800">Nume</label>
                         <input
                             type="text"
                             required
                             value={lastName}
                             onChange={(e) => setLastName(e.target.value)}
-                            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                            className="glass-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm text-zinc-900"
                         />
                     </div>
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Email</label>
+                    <label className="block text-sm font-medium text-zinc-800">Email</label>
                     <input
                         type="email"
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="nume@campus.ro"
-                        className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                        className="glass-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400"
                     />
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Parolă</label>
+                    <label className="block text-sm font-medium text-zinc-800">Parolă</label>
                     <input
                         type="password"
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                        className="glass-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm text-zinc-900"
                     />
                 </div>
 
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                    className="w-full rounded-full bg-zinc-900 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-zinc-800 disabled:opacity-50"
                 >
                     {submitting ? 'Se creează contul...' : 'Creează cont'}
                 </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-gray-600">
+            <p className="mt-6 text-center text-sm text-zinc-600">
                 Ai deja cont?{' '}
-                <Link to="/login" className="font-medium text-blue-600 hover:underline">
+                <Link to="/login" className="font-semibold text-zinc-950 hover:underline">
                     Autentifică-te
                 </Link>
             </p>

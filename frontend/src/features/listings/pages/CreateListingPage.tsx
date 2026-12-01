@@ -4,6 +4,7 @@ import { ErrorBanner } from '../../../shared/components/ErrorBanner';
 import type { ListingCondition } from '../../../shared/types/common';
 import { useAuth } from '../../auth/context/AuthContext';
 import { listingsApi } from '../api/listingsApi';
+import { ImageUploader } from '../components/ImageUploader';
 import type { SuggestPriceResponse } from '../types/listing.types';
 
 const CATEGORIES = [
@@ -27,6 +28,7 @@ export function CreateListingPage() {
     const [condition, setCondition] = useState<ListingCondition>('Good');
     const [ageInMonths, setAgeInMonths] = useState('6');
     const [price, setPrice] = useState('');
+    const [imageUrl, setImageUrl] = useState('');
     const [publishImmediately, setPublishImmediately] = useState(true);
 
     const [suggestion, setSuggestion] = useState<SuggestPriceResponse | null>(null);
@@ -39,14 +41,14 @@ export function CreateListingPage() {
 
     if (!isAuthenticated || !user?.id) {
         return (
-            <div className="mx-auto mt-10 max-w-md rounded-xl border border-gray-200 bg-white p-6 text-center shadow-sm">
-                <h1 className="text-xl font-bold text-gray-900">Autentificare necesară</h1>
-                <p className="mt-2 text-sm text-gray-600">
+            <div className="glass-card mx-auto mt-10 max-w-md rounded-3xl p-8 text-center">
+                <h1 className="text-2xl font-extrabold text-zinc-950">Autentificare necesară</h1>
+                <p className="mt-2 text-sm text-zinc-600">
                     Trebuie să fii autentificat pentru a publica un anunț.
                 </p>
                 <Link
                     to="/login"
-                    className="mt-4 inline-block rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                    className="mt-6 inline-block rounded-full bg-zinc-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800"
                 >
                     Mergi la Login
                 </Link>
@@ -70,7 +72,9 @@ export function CreateListingPage() {
             return;
         }
         if (price === '' || Number.isNaN(parsedPrice) || parsedPrice <= 0) {
-            setValidationError('Introdu un preț inițial mai mare decât 0 pentru ca AI-ul să poată estima valoarea.');
+            setValidationError(
+                'Introdu un preț inițial mai mare decât 0 pentru ca AI-ul să poată estima valoarea.'
+            );
             return;
         }
 
@@ -127,6 +131,7 @@ export function CreateListingPage() {
                 ageInMonths: parsedAge,
                 price: parsedPrice,
                 currency: 'RON',
+                imageUrl: imageUrl || undefined,
             });
 
             if (publishImmediately) {
@@ -142,31 +147,38 @@ export function CreateListingPage() {
     };
 
     return (
-        <div className="mx-auto max-w-2xl">
-            <div className="mb-6 flex items-center justify-between">
+        <div className="mx-auto max-w-2xl pt-2">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Adaugă un anunț nou</h1>
-                    <p className="mt-1 text-sm text-gray-500">
-                        Completează detaliile produsului și folosește asistentul AI pentru o estimare de preț.
+                    <h1 className="text-2xl font-extrabold tracking-tight text-zinc-950">
+                        Adaugă un anunț nou
+                    </h1>
+                    <p className="mt-1 text-sm text-zinc-600">
+                        Încarcă o poză clară, completează detaliile și folosește asistentul AI pentru preț.
                     </p>
                 </div>
-                <Link to="/" className="text-sm font-medium text-gray-600 hover:text-blue-600">
+                <Link
+                    to="/catalog"
+                    className="text-sm font-medium text-zinc-600 transition hover:text-zinc-950"
+                >
                     ← Înapoi la catalog
                 </Link>
             </div>
 
-            <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="glass-card rounded-3xl p-6 sm:p-8">
                 <ErrorBanner error={submitError ?? aiError} />
 
                 {validationError && (
-                    <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                    <div className="mb-5 rounded-2xl border border-amber-200/90 bg-amber-50/85 px-4 py-3 text-sm font-medium text-amber-800 backdrop-blur-md">
                         {validationError}
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                    <ImageUploader value={imageUrl} onChange={setImageUrl} />
+
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700">
+                        <label className="mb-1.5 block text-sm font-medium text-zinc-800">
                             Titlu anunț
                         </label>
                         <input
@@ -175,13 +187,13 @@ export function CreateListingPage() {
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             placeholder="ex: MacBook Air M1 256GB sau Manual Algoritmi"
-                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                            className="glass-input w-full rounded-2xl px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400"
                         />
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                         <div>
-                            <label className="mb-1 block text-sm font-medium text-gray-700">
+                            <label className="mb-1.5 block text-sm font-medium text-zinc-800">
                                 Categorie
                             </label>
                             <select
@@ -190,7 +202,7 @@ export function CreateListingPage() {
                                     setCategory(e.target.value);
                                     setSuggestion(null);
                                 }}
-                                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                                className="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm text-zinc-900"
                             >
                                 {CATEGORIES.map((c) => (
                                     <option key={c} value={c}>
@@ -201,7 +213,7 @@ export function CreateListingPage() {
                         </div>
 
                         <div>
-                            <label className="mb-1 block text-sm font-medium text-gray-700">
+                            <label className="mb-1.5 block text-sm font-medium text-zinc-800">
                                 Condiție
                             </label>
                             <select
@@ -210,7 +222,7 @@ export function CreateListingPage() {
                                     setCondition(e.target.value as ListingCondition);
                                     setSuggestion(null);
                                 }}
-                                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                                className="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm text-zinc-900"
                             >
                                 {CONDITIONS.map((c) => (
                                     <option key={c} value={c}>
@@ -221,7 +233,7 @@ export function CreateListingPage() {
                         </div>
 
                         <div>
-                            <label className="mb-1 block text-sm font-medium text-gray-700">
+                            <label className="mb-1.5 block text-sm font-medium text-zinc-800">
                                 Vechime (luni)
                             </label>
                             <input
@@ -233,16 +245,16 @@ export function CreateListingPage() {
                                     setAgeInMonths(e.target.value);
                                     setSuggestion(null);
                                 }}
-                                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                                className="glass-input w-full rounded-2xl px-4 py-2.5 text-sm text-zinc-900"
                             />
                         </div>
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700">
+                        <label className="mb-1.5 block text-sm font-medium text-zinc-800">
                             Preț cerut / de listare (RON)
                         </label>
-                        <div className="flex flex-col gap-2 sm:flex-row">
+                        <div className="flex flex-col gap-2.5 sm:flex-row">
                             <input
                                 type="number"
                                 min={1}
@@ -251,13 +263,13 @@ export function CreateListingPage() {
                                 value={price}
                                 onChange={(e) => setPrice(e.target.value)}
                                 placeholder="ex: 1200"
-                                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                                className="glass-input w-full rounded-2xl px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400"
                             />
                             <button
                                 type="button"
                                 onClick={handleSuggestPrice}
                                 disabled={aiLoading}
-                                className="shrink-0 rounded-lg border border-indigo-600 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+                                className="shrink-0 rounded-2xl border border-violet-300/90 bg-violet-50/80 px-4 py-2.5 text-sm font-semibold text-violet-900 backdrop-blur-md transition hover:bg-violet-100/90 disabled:opacity-50"
                             >
                                 {aiLoading ? 'Se calculează...' : '✨ Sugerează preț cu AI'}
                             </button>
@@ -266,29 +278,30 @@ export function CreateListingPage() {
 
                     {suggestion && (
                         <div
-                            className={`rounded-xl border p-4 ${suggestion.isColdStart
-                                    ? 'border-amber-300 bg-amber-50'
-                                    : 'border-indigo-200 bg-indigo-50'
-                                }`}
+                            className={`rounded-2xl border p-4 backdrop-blur-md ${
+                                suggestion.isColdStart
+                                    ? 'border-amber-300/80 bg-amber-50/85'
+                                    : 'border-violet-200/90 bg-violet-50/80'
+                            }`}
                         >
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
-                                            Estimare ML.NET (FastTree)
-                                        </span>
+                    <span className="text-xs font-semibold uppercase tracking-wide text-violet-800">
+                      Estimare ML.NET (FastTree)
+                    </span>
                                         {suggestion.isColdStart && (
-                                            <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-semibold text-amber-900">
-                                                Cold Start
-                                            </span>
+                                            <span className="rounded-full bg-amber-200/90 px-2.5 py-0.5 text-xs font-semibold text-amber-950">
+                        Cold Start
+                      </span>
                                         )}
                                     </div>
-                                    <p className="mt-1 text-xl font-bold text-gray-900">
+                                    <p className="mt-1 text-xl font-extrabold text-zinc-950">
                                         {suggestion.suggestedPrice.toFixed(2)} {suggestion.currency}
                                     </p>
-                                    <p className="text-xs text-gray-600">
+                                    <p className="text-xs text-zinc-600">
                                         Interval estimativ (± RMSE {suggestion.rmse.toFixed(2)}):{' '}
-                                        <strong>
+                                        <strong className="text-zinc-900">
                                             {suggestion.minPrice.toFixed(2)} – {suggestion.maxPrice.toFixed(2)}{' '}
                                             {suggestion.currency}
                                         </strong>
@@ -303,7 +316,7 @@ export function CreateListingPage() {
                                 <button
                                     type="button"
                                     onClick={handleApplySuggestedPrice}
-                                    className="shrink-0 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                                    className="shrink-0 rounded-full bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800"
                                 >
                                     Aplică prețul sugerat
                                 </button>
@@ -311,23 +324,21 @@ export function CreateListingPage() {
                         </div>
                     )}
 
-                    <div className="flex items-center gap-2">
+                    <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-white/80 bg-white/50 px-4 py-3 text-sm text-zinc-700">
                         <input
                             id="publishNow"
                             type="checkbox"
                             checked={publishImmediately}
                             onChange={(e) => setPublishImmediately(e.target.checked)}
-                            className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                            className="h-4 w-4 rounded accent-zinc-900"
                         />
-                        <label htmlFor="publishNow" className="text-sm text-gray-700">
-                            Publică anunțul imediat (devine vizibil în catalog)
-                        </label>
-                    </div>
+                        <span>Publică anunțul imediat (devine vizibil în catalog)</span>
+                    </label>
 
                     <button
                         type="submit"
                         disabled={submitting}
-                        className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                        className="w-full rounded-full bg-zinc-900 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-zinc-800 disabled:opacity-50"
                     >
                         {submitting ? 'Se salvează...' : 'Creează anunț'}
                     </button>

@@ -13,29 +13,30 @@ export function Pagination({
                            }: PaginationProps) {
     const hasPrev = page > 1;
     const hasNext = page * pageSize < totalCount;
+    const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
     if (!hasPrev && !hasNext) return null;
 
     return (
-        <div className="mt-8 flex items-center justify-center gap-3">
+        <div className="mt-10 flex items-center justify-center gap-3">
             <button
                 onClick={() => onPageChange(page - 1)}
                 disabled={!hasPrev}
-                className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                className="glass-card rounded-full px-4 py-2 text-sm font-medium text-zinc-800 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
             >
-                Înapoi
+                ← Înapoi
             </button>
 
-            <span className="text-sm font-medium text-gray-700">
-        Pagina {page}
+            <span className="rounded-full bg-white/60 px-4 py-2 text-sm font-medium text-zinc-700">
+        Pagina {page} din {totalPages}
       </span>
 
             <button
                 onClick={() => onPageChange(page + 1)}
                 disabled={!hasNext}
-                className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                className="glass-card rounded-full px-4 py-2 text-sm font-medium text-zinc-800 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
             >
-                Înainte
+                Înainte →
             </button>
         </div>
     );

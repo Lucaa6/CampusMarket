@@ -15,6 +15,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.ML;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using CampusMarket.Domain.Common;
+using CampusMarket.Features.Uploads;
+using CampusMarket.Infrastructure.Storage;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -101,6 +105,8 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddOpenApi();
 
+builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
+
 var app = builder.Build();
 
 app.UseCors("Frontend");
@@ -128,6 +134,15 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+var webRoot = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+Directory.CreateDirectory(webRoot);
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(webRoot),
+    RequestPath = ""
+});
+
 app.MapGet("/", () => "CampusMarket API");
 
 
@@ -140,6 +155,7 @@ app.MapHealthChecks("/health");
 app.MapListingsEndpoints();
 app.MapMembersEndpoints();
 app.MapReservationsEndpoints();
+app.MapUploadImageEndpoint();
 
 app.Run();
 

@@ -16,6 +16,7 @@ export interface ListingDto {
     price?: number;
     currency?: string;
     status: ListingStatus;
+    imageUrl?: string;
     createdAt?: string;
 }
 
@@ -44,6 +45,7 @@ export interface CreateListingRequest {
     ageInMonths: number;
     price: number;
     currency?: string;
+    imageUrl?: string;
 }
 
 export interface SuggestPriceRequest {

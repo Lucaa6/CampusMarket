@@ -25,7 +25,8 @@ public sealed class CreateListingHandler(
                 command.Condition,
                 command.AgeInMonths,
                 new Money(command.Price, command.Currency),
-                _timeProvider.GetUtcNow());
+                _timeProvider.GetUtcNow(),
+                command.ImageUrl);
         }
         catch (ArgumentException ex)
         {

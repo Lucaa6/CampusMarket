@@ -10,11 +10,12 @@ public sealed record GetListingsItem(
     string Category,
     ListingCondition Condition,
     MoneyResponse AskingPrice,
-    ListingStatus Status)
+    ListingStatus Status,
+    string? ImageUrl)
 {
     public static GetListingsItem From(Listing l) => new(
         l.Id, l.SellerId, l.Title, l.Category, l.Condition,
-        MoneyResponse.From(l.AskingPrice), l.Status);
+        MoneyResponse.From(l.AskingPrice), l.Status,l.ImageUrl);
 }
 
 public sealed record GetListingsResponse(int Count, IReadOnlyList<GetListingsItem> Items);

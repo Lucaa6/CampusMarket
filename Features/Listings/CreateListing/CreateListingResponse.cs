@@ -13,9 +13,10 @@ public sealed record CreateListingResponse(
     MoneyResponse AskingPrice,
     ListingStatus Status,
     int Version,
-    DateTimeOffset CreatedAt)
+    DateTimeOffset CreatedAt,
+    string? ImageUrl)
 {
     public static CreateListingResponse From(Listing l) => new(
         l.Id, l.SellerId, l.Title, l.Category, l.Condition, l.AgeInMonths,
-        MoneyResponse.From(l.AskingPrice), l.Status, l.Version, l.CreatedAt);
+        MoneyResponse.From(l.AskingPrice), l.Status, l.Version, l.CreatedAt,l.ImageUrl);
 }

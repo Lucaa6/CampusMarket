@@ -25,6 +25,9 @@ public sealed class ListingConfiguration : IEntityTypeConfiguration<Listing>
         entity.Property(l => l.Condition).HasConversion<string>();
         entity.Property(l => l.Status).HasConversion<string>();
         entity.Property(l => l.AskingPrice).HasConversion(MoneyConverter).IsRequired();
+        entity.Property(l => l.ImageUrl)
+            .HasMaxLength(500)
+            .IsRequired(false);
 
         // Optimistic concurrency: the domain bumps Version on every state change, so two
         // requests that loaded the same version cannot both save (-> ConcurrencyConflictException -> 409).

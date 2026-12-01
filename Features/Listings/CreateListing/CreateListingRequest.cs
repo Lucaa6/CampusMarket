@@ -9,4 +9,5 @@ public sealed record CreateListingRequest(
     ListingCondition Condition,
     int AgeInMonths,
     decimal Price,
-    string Currency = "RON");
+    string Currency = "RON",
+    string? ImageUrl = null);

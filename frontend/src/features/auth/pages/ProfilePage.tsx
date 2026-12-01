@@ -52,14 +52,16 @@ export function ProfilePage() {
 
     if (!isAuthenticated || !user?.id) {
         return (
-            <div className="mx-auto max-w-md rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
-                <h1 className="text-xl font-bold text-gray-900">Profilul meu</h1>
-                <p className="mt-2 text-sm text-gray-600">
+            <div className="glass-card mx-auto mt-10 max-w-md rounded-3xl p-8 text-center">
+                <h1 className="text-2xl font-extrabold tracking-tight text-zinc-950">
+                    Profilul meu
+                </h1>
+                <p className="mt-2 text-sm text-zinc-600">
                     Trebuie să fii autentificat pentru a-ți edita profilul.
                 </p>
                 <Link
                     to="/login"
-                    className="mt-4 inline-block rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                    className="mt-6 inline-block rounded-full bg-zinc-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800"
                 >
                     Autentifică-te
                 </Link>
@@ -111,9 +113,11 @@ export function ProfilePage() {
     }
 
     return (
-        <div className="mx-auto max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
-            <h1 className="text-2xl font-bold text-gray-900">Profilul meu</h1>
-            <p className="mt-1 text-sm text-gray-600">
+        <div className="glass-card mx-auto mt-6 max-w-md rounded-3xl p-8">
+            <h1 className="text-2xl font-extrabold tracking-tight text-zinc-950">
+                Profilul meu
+            </h1>
+            <p className="mt-1 text-sm text-zinc-600">
                 Actualizează datele contului tău sau schimbă parola.
             </p>
 
@@ -121,54 +125,54 @@ export function ProfilePage() {
                 <ErrorBanner error={error} />
 
                 {successMessage && (
-                    <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+                    <div className="rounded-2xl border border-emerald-200/90 bg-emerald-50/85 px-4 py-3 text-sm font-medium text-emerald-800 backdrop-blur-md">
                         {successMessage}
                     </div>
                 )}
 
                 <div className="grid grid-cols-2 gap-3">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Prenume</label>
+                        <label className="block text-sm font-medium text-zinc-800">Prenume</label>
                         <input
                             type="text"
                             required
                             value={firstName}
                             onChange={(e) => setFirstName(e.target.value)}
-                            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                            className="glass-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm text-zinc-900"
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Nume</label>
+                        <label className="block text-sm font-medium text-zinc-800">Nume</label>
                         <input
                             type="text"
                             required
                             value={lastName}
                             onChange={(e) => setLastName(e.target.value)}
-                            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                            className="glass-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm text-zinc-900"
                         />
                     </div>
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Email</label>
+                    <label className="block text-sm font-medium text-zinc-800">Email</label>
                     <input
                         type="email"
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="nume@campus.ro"
-                        className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                        className="glass-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400"
                     />
                 </div>
 
-                <div className="border-t border-gray-200 pt-4">
-                    <p className="text-xs font-medium text-gray-500">
+                <div className="border-t border-zinc-200/70 pt-4">
+                    <p className="text-xs font-medium text-zinc-500">
                         Schimbare parolă (opțional — lasă gol dacă nu vrei să o modifici)
                     </p>
 
                     <div className="mt-3 space-y-3">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">
+                            <label className="block text-sm font-medium text-zinc-800">
                                 Parolă nouă
                             </label>
                             <input
@@ -176,12 +180,12 @@ export function ProfilePage() {
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 placeholder="Minim 6 caractere"
-                                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                                className="glass-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">
+                            <label className="block text-sm font-medium text-zinc-800">
                                 Confirmă parola nouă
                             </label>
                             <input
@@ -189,7 +193,7 @@ export function ProfilePage() {
                                 value={confirmPassword}
                                 onChange={(e) => setConfirmPassword(e.target.value)}
                                 placeholder="Repetă parola nouă"
-                                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                                className="glass-input mt-1.5 w-full rounded-2xl px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400"
                             />
                         </div>
                     </div>
@@ -198,7 +202,7 @@ export function ProfilePage() {
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                    className="w-full rounded-full bg-zinc-900 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-zinc-800 disabled:opacity-50"
                 >
                     {submitting ? 'Se salvează...' : 'Salvează modificările'}
                 </button>

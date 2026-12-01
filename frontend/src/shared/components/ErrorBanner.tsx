@@ -20,11 +20,11 @@ export function ErrorBanner({ error }: ErrorBannerProps) {
     return (
         <div
             role="alert"
-            className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800"
+            className="rounded-2xl border border-rose-200/90 bg-rose-50/85 p-4 text-sm text-rose-800 backdrop-blur-md"
         >
             <p className="font-semibold">{message}</p>
             {validationErrors && (
-                <ul className="mt-2 list-disc pl-5 space-y-1">
+                <ul className="mt-2 list-disc space-y-1 pl-5">
                     {Object.entries(validationErrors).map(([field, messages]) =>
                         messages.map((msg, idx) => (
                             <li key={`${field}-${idx}`}>

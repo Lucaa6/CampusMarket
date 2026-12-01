@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../features/auth/context/AuthContext';
 
 export function Navbar() {
@@ -10,56 +10,81 @@ export function Navbar() {
         navigate('/login');
     };
 
+    const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+        `rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+            isActive
+                ? 'bg-zinc-900/10 text-zinc-950'
+                : 'text-zinc-600 hover:bg-white/70 hover:text-zinc-950'
+        }`;
+
     return (
-        <header className="border-b border-gray-200 bg-white">
-            <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-                <Link to="/" className="text-xl font-bold text-blue-600">
+        <header className="sticky top-0 z-40 px-4 pt-4 sm:px-6">
+            <div className="glass-nav mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full px-5 py-2.5">
+                <Link
+                    to="/"
+                    className="shrink-0 text-lg font-semibold tracking-tight text-zinc-900"
+                >
                     CampusMarket
                 </Link>
 
-                <nav className="flex items-center gap-4 text-sm">
-                    <Link to="/" className="font-medium text-gray-700 hover:text-blue-600">
-                        Anunțuri
-                    </Link>
+                <nav className="hidden items-center gap-1 lg:flex">
+                    <NavLink to="/" end className={navLinkClass}>
+                        Acasă
+                    </NavLink>
+                    <NavLink to="/catalog" className={navLinkClass}>
+                        Catalog
+                    </NavLink>
+                    <NavLink to="/listings/new" className={navLinkClass}>
+                        Vinde acum
+                    </NavLink>
+                    {isAuthenticated && (
+                        <>
+                            <NavLink to="/my-listings" className={navLinkClass}>
+                                Anunțurile mele
+                            </NavLink>
+                            <NavLink to="/my-reservations" className={navLinkClass}>
+                                Rezervările mele
+                            </NavLink>
+                        </>
+                    )}
+                </nav>
 
+                <div className="flex shrink-0 items-center gap-2.5 text-sm">
                     {isAuthenticated ? (
                         <>
-                            <Link to="/my-listings" className="font-medium text-gray-700 hover:text-blue-600">
-                                Anunțurile mele
-                            </Link>
-                            <Link to="/my-reservations" className="font-medium text-gray-700 hover:text-blue-600">
-                                Rezervările mele
-                            </Link>
                             <Link
-                                to="/listings/new"
-                                className="rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white hover:bg-blue-700"
+                                to="/profile"
+                                className="hidden rounded-full px-3 py-1.5 text-zinc-700 transition hover:bg-white/70 sm:inline"
                             >
-                                + Adaugă anunț
-                            </Link>
-                            <Link to="/profile" className="text-gray-500 hover:text-blue-600">
-                                Salut, <strong className="text-gray-800 hover:text-blue-600">{user?.firstName || user?.email}</strong>
+                                Salut,{' '}
+                                <strong className="font-semibold text-zinc-950">
+                                    {user?.firstName || user?.email}
+                                </strong>
                             </Link>
                             <button
                                 onClick={handleLogout}
-                                className="rounded-lg border border-gray-300 px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-100"
+                                className="rounded-full border border-zinc-300/80 bg-white/75 px-4 py-1.5 font-medium text-zinc-800 transition hover:bg-white"
                             >
                                 Logout
                             </button>
                         </>
                     ) : (
                         <>
-                            <Link to="/login" className="font-medium text-gray-700 hover:text-blue-600">
+                            <Link
+                                to="/login"
+                                className="rounded-full px-3.5 py-1.5 font-medium text-zinc-700 transition hover:bg-white/70 hover:text-zinc-950"
+                            >
                                 Login
                             </Link>
                             <Link
                                 to="/register"
-                                className="rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white hover:bg-blue-700"
+                                className="rounded-full bg-zinc-900 px-4 py-1.5 font-medium text-white shadow-sm transition hover:bg-zinc-800"
                             >
-                                Register
+                                Autentificare
                             </Link>
                         </>
                     )}
-                </nav>
+                </div>
             </div>
         </header>
     );
