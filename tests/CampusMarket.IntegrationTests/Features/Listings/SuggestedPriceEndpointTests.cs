@@ -1,36 +1,51 @@
-﻿using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
+using System.Net;
+using System.Net.Http.Json;
+using CampusMarket.Domain.Listings;
+using CampusMarket.Features.Listings.PriceSuggestion;
+using CampusMarket.IntegrationTests.Support;
+using FluentAssertions;
 using Xunit;
 
 namespace CampusMarket.IntegrationTests.Features.Listings;
 
-public class SuggestedPriceEndpointTests : IClassFixture<WebApplicationFactory<Program>>
+public class SuggestedPriceEndpointTests : IntegrationTestBase
 {
-    private readonly HttpClient _client;
-
-    public SuggestedPriceEndpointTests(WebApplicationFactory<Program> factory)
+    [Fact]
+    public async Task Given_ValidRequest_When_SuggestingPrice_Then_Returns200WithRange()
     {
-        _client = factory.CreateClient();
+        var request = new SuggestPriceRequest("Books", ListingCondition.Good, 6, 100m);
+
+        var response = await Client.PostAsJsonAsync("/api/v1/listings/price-suggestion", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var payload = await response.Content.ReadFromJsonAsync<SuggestPriceResponse>();
+        payload.Should().NotBeNull();
+        payload!.SuggestedPrice.Should().BeGreaterThan(0);
+        payload.MaxPrice.Should().BeGreaterThanOrEqualTo(payload.MinPrice);
+        payload.Currency.Should().Be("RON");
     }
 
-    [Theory]
-    [InlineData("new", 100, 100)]      // 0% reducere
-    [InlineData("likenew", 100, 85)]   // 15% reducere
-    [InlineData("good", 100, 70)]      // 30% reducere
-    [InlineData("fair", 100, 50)]      // 50% reducere
-    [InlineData("poor", 100, 30)]      // 70% reducere
-    [InlineData("unknown", 100, 75)]   // Default 25% reducere
-    public async Task SuggestPrice_CalculatesCorrectly_ForAllConditions(string condition, decimal originalPrice, decimal expectedPrice)
+    [Fact]
+    public async Task Given_UnknownCategory_When_SuggestingPrice_Then_ReturnsColdStartFallback()
     {
-        // Apelăm endpoint-ul fix cum ar face-o interfața (Swagger)
-        var response = await _client.GetFromJsonAsync<PriceResponse>(
-            $"/api/v1/listings/suggest-price?category=Test&condition={condition}&originalPrice={originalPrice}");
+        var request = new SuggestPriceRequest("Other", ListingCondition.Good, 6, 100m);
 
-        // Verificăm dacă prețul sugerat de AI-ul tău este corect
-        Assert.NotNull(response);
-        Assert.Equal(expectedPrice, response.SuggestedPrice);
+        var response = await Client.PostAsJsonAsync("/api/v1/listings/price-suggestion", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var payload = await response.Content.ReadFromJsonAsync<SuggestPriceResponse>();
+        payload.Should().NotBeNull();
+        payload!.IsColdStart.Should().BeTrue();
+        payload.SuggestedPrice.Should().BeGreaterThan(0);
     }
 
-    // Un record mic doar pentru a citi răspunsul JSON
-    private record PriceResponse(decimal SuggestedPrice);
+    [Fact]
+    public async Task Given_InvalidListPrice_When_SuggestingPrice_Then_Returns400()
+    {
+        var request = new SuggestPriceRequest("Books", ListingCondition.New, 0, -10m);
+
+        var response = await Client.PostAsJsonAsync("/api/v1/listings/price-suggestion", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
 }
