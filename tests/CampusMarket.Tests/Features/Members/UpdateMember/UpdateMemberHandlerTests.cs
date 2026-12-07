@@ -72,4 +72,31 @@ public sealed class UpdateMemberHandlerTests
 
         result.Error.Should().Be(Error.Conflict("A member with email 'ana@campus.ro' already exists."));
     }
+
+    [Fact]
+    public async Task ValidNewPassword_UpdatesPasswordHash()
+    {
+        var member = new Member("Ana", "Pop", "ana.pop@campus.ro", "old-hash");
+        await _repository.AddAsync(member);
+
+        var result = await _handler.HandleAsync(
+            new UpdateMemberCommand(member.Id, "Ana", "Pop", "ana.pop@campus.ro", "NewSecret123!"),
+            CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        BCrypt.Net.BCrypt.Verify("NewSecret123!", member.PasswordHash).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task ShortNewPassword_ReturnsValidationError()
+    {
+        var member = new Member("Ana", "Pop", "ana.pop@campus.ro", "old-hash");
+        await _repository.AddAsync(member);
+
+        var result = await _handler.HandleAsync(
+            new UpdateMemberCommand(member.Id, "Ana", "Pop", "ana.pop@campus.ro", "123"),
+            CancellationToken.None);
+
+        result.Error.Should().Be(Error.Validation("Password must be at least 6 characters long."));
+    }
 }
