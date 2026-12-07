@@ -20,22 +20,31 @@ public sealed class EfMemberRepository : IMemberRepository
         return true;
     }
 
-    public Task<Member?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Member?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return _db.Members
+        var query = _db.Members
             .Include(m => m.Reservations)
             .Include(m => m.FavoriteListings)
-            .AsSplitQuery()
-            .FirstOrDefaultAsync(m => m.Id == id, cancellationToken);
+            .AsSplitQuery();
+
+        // EF Core 11 throws DbQueryConcurrencyException if concurrent writes occur between
+        // split-query statements. A short read transaction gives SQLite a consistent snapshot
+        // across all three SELECTs while avoiding a Cartesian join.
+        if (_db.Database.CurrentTransaction is not null)
+            return await query.FirstOrDefaultAsync(m => m.Id == id, cancellationToken);
+
+        await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
+        var member = await query.FirstOrDefaultAsync(m => m.Id == id, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return member;
     }
 
     public async Task<IReadOnlyList<Member>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        return await _db.Members
-            .Include(m => m.Reservations)
-            .Include(m => m.FavoriteListings)
-            .AsSplitQuery()
-            .ToListAsync(cancellationToken);
+        // Callers (GetMembers, Login, MemberDirectory) only read scalar member fields.
+        // Omitting unused collection includes avoids EF Core 11 split-query concurrency failures
+        // and eliminates two unnecessary full-table queries on every login/registration check.
+        return await _db.Members.ToListAsync(cancellationToken);
     }
 
     public async Task<bool> UpdateAsync(Member member, CancellationToken cancellationToken = default)
@@ -71,8 +80,7 @@ public sealed class EfMemberRepository : IMemberRepository
         {
             await _db.SaveChangesOrConflictAsync(cancellationToken);
         }
-        catch (ConcurrencyConflictException ex) when (
-            ex.InnerException?.InnerException?.Message.Contains("Members.Email") == true)
+        catch (ConcurrencyConflictException ex) when (ex.IsUniqueConstraintViolation("Members.Email"))
         {
             throw new DuplicateEmailException(member.Email);
         }
