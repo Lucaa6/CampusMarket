@@ -426,3 +426,43 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
   - Implementarea unui sistem de mesagerie/chat între vânzător și cumpărător.
 - [ ] **Dashboard Anunțuri — Separare Rezervate vs. Publicate & Acces Chat:**
   - Separarea clară în dashboard între anunțurile rezervate și cele publicate, cu posibilitatea de a intra direct de acolo în conversația vânzător–cumpărător (sau invers)
+     
+
+  ---
+     
+  # Sprint Plan & Task Assignments week 10
+
+  ---
+
+### Luca — Refactor .NET 11 (Core & Infrastructură) 
+- [ ] Upgrade SDK și pachete NuGet la .NET 11
+- [ ] Refactorizare strat `Domain`
+- [ ] Refactorizare strat `Infrastructure` (EF Core, SQLite, Storage)
+- [ ] Review & sync cu Alex pe toate modificările de refactor 
+
+### Alex — Refactor .NET 11 (API & Teste) 
+- [ ] Refactorizare `Features` (Endpoints, Handlers, DTOs)
+- [ ] Actualizare și curățare `Program.cs`
+- [ ] Verificare și adaptare teste automate (toate testele să treacă pe .NET 11)
+- [ ] Review & sync cu Luca pe toate modificările de refactor 
+
+### Andrei — Chat (Backend & Integrare API)
+- [ ] Modelare entități și tabele SQLite pentru conversații și mesaje
+- [ ] Implementare endpoint-uri pentru trimitere/citire mesaje și autorizare (doar participanții conversației)
+- [ ] Configurare comunicare în timp real (SignalR sau polling)
+- [ ] Implementare strat API în frontend (`chatApi.ts`) și documentarea structurii JSON pentru integrarea cu UI-ul
+
+### Vlad — Chat (Frontend UI) & Research AI
+- [ ] Componenta UI pentru lista de conversații (Tailwind CSS)
+- [ ] Componenta UI pentru fereastra de chat și bulele de mesaje
+- [ ] Integrare buton „Trimite mesaj” în pagina de detalii a anunțului
+- [ ] Research secțiune AI: pregătirea a 2–3 propuneri concrete și fezabile de extindere a funcționalităților AI din aplicație
+
+---
+
+## Ordine de execuție & Git Workflow
+
+1. **Pasul 1:** Luca și Alex finalizează refactorizarea pe .NET 11 și fac merge în `main`.
+2. **Pasul 2:** Andrei și Vlad își actualizează branch-urile cu ultimul `main`  înainte de a începe implementarea pentru Chat.
+3. **Pasul 3:** Andrei publică structura DTO-urilor / `chatApi.ts`, iar Vlad leagă componentele UI de aceasta.
+
