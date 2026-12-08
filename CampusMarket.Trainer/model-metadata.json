@@ -1,0 +1,17 @@
+{
+  "ModelType": "FastTreeRegression",
+  "CreatedAtUtc": "2026-12-08T21:13:11.2414771+00:00",
+  "TrainingSamples": 2000,
+  "Metrics": {
+    "FastTree": {
+      "MAE": 34.5646,
+      "RMSE": 72.1722,
+      "R2": 0.9891
+    },
+    "Baseline": {
+      "MAE": 224.6304,
+      "RMSE": 396.3181,
+      "R2": 0.6723
+    }
+  }
+}

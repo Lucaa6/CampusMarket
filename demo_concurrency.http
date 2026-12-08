@@ -1,0 +1,148 @@
+### Demo "Hard Rule" — rezervare concurentă (un singur câștigător, restul 409)
+### Rulează pașii în ordine. Pentru proba de concurență, trimite rapid cererile
+### de la pasul 9 una după alta (sau folosește testul automat pentru garanție).
+###
+### Rute: /api/v1/... ; endpointurile de rezervare cer Bearer token (login întâi).
+
+@baseUrl = http://localhost:5253
+
+### 1. Înregistrează vânzătorul
+# @name registerSeller
+POST {{baseUrl}}/api/v1/members
+Content-Type: application/json
+
+{
+  "firstName": "Vanzator",
+  "lastName": "Demo",
+  "email": "seller.demo@campus.ro",
+  "password": "Parola123!"
+}
+
+### 2. Înregistrează cumpărătorul 1
+POST {{baseUrl}}/api/v1/members
+Content-Type: application/json
+
+{
+  "firstName": "Buyer",
+  "lastName": "Unu",
+  "email": "buyer1.demo@campus.ro",
+  "password": "Parola123!"
+}
+
+### 3. Înregistrează cumpărătorul 2
+POST {{baseUrl}}/api/v1/members
+Content-Type: application/json
+
+{
+  "firstName": "Buyer",
+  "lastName": "Doi",
+  "email": "buyer2.demo@campus.ro",
+  "password": "Parola123!"
+}
+
+### 4. Înregistrează cumpărătorul 3
+POST {{baseUrl}}/api/v1/members
+Content-Type: application/json
+
+{
+  "firstName": "Buyer",
+  "lastName": "Trei",
+  "email": "buyer3.demo@campus.ro",
+  "password": "Parola123!"
+}
+
+### 5. Login vânzător (capturăm token + memberId)
+# @name loginSeller
+POST {{baseUrl}}/api/v1/members/login
+Content-Type: application/json
+
+{
+  "email": "seller.demo@campus.ro",
+  "password": "Parola123!"
+}
+
+### 6. Login cumpărători
+# @name loginBuyer1
+POST {{baseUrl}}/api/v1/members/login
+Content-Type: application/json
+
+{
+  "email": "buyer1.demo@campus.ro",
+  "password": "Parola123!"
+}
+
+###
+# @name loginBuyer2
+POST {{baseUrl}}/api/v1/members/login
+Content-Type: application/json
+
+{
+  "email": "buyer2.demo@campus.ro",
+  "password": "Parola123!"
+}
+
+###
+# @name loginBuyer3
+POST {{baseUrl}}/api/v1/members/login
+Content-Type: application/json
+
+{
+  "email": "buyer3.demo@campus.ro",
+  "password": "Parola123!"
+}
+
+### 7. Creează anunțul (ca vânzător)
+# @name createListing
+POST {{baseUrl}}/api/v1/listings
+Authorization: Bearer {{loginSeller.response.body.token}}
+Content-Type: application/json
+
+{
+  "sellerId": "{{loginSeller.response.body.memberId}}",
+  "title": "Laptop ThinkPad (demo concurenta)",
+  "category": "Electronics",
+  "condition": "Good",
+  "ageInMonths": 24,
+  "price": 1500,
+  "currency": "RON"
+}
+
+### 8. Publică anunțul (Draft -> Active)
+POST {{baseUrl}}/api/v1/listings/{{createListing.response.body.id}}/publish
+Authorization: Bearer {{loginSeller.response.body.token}}
+
+### ────────────────────────────────────────────────────────────────
+### 9. CURSA: trimite rapid cererile 9a, 9b, 9c una după alta.
+###    Așteptat: exact UNA primește 200 OK, celelalte două primesc 409 Conflict.
+### ────────────────────────────────────────────────────────────────
+
+### 9a. Buyer 1 rezervă
+POST {{baseUrl}}/api/v1/listings/{{createListing.response.body.id}}/reserve
+Authorization: Bearer {{loginBuyer1.response.body.token}}
+Content-Type: application/json
+
+{
+  "buyerId": "{{loginBuyer1.response.body.memberId}}"
+}
+
+### 9b. Buyer 2 rezervă (același anunț)
+POST {{baseUrl}}/api/v1/listings/{{createListing.response.body.id}}/reserve
+Authorization: Bearer {{loginBuyer2.response.body.token}}
+Content-Type: application/json
+
+{
+  "buyerId": "{{loginBuyer2.response.body.memberId}}"
+}
+
+### 9c. Buyer 3 rezervă (același anunț)
+POST {{baseUrl}}/api/v1/listings/{{createListing.response.body.id}}/reserve
+Authorization: Bearer {{loginBuyer3.response.body.token}}
+Content-Type: application/json
+
+{
+  "buyerId": "{{loginBuyer3.response.body.memberId}}"
+}
+
+### 10. Verifică: anunțul este Reserved
+GET {{baseUrl}}/api/v1/listings/{{createListing.response.body.id}}
+Authorization: Bearer {{loginSeller.response.body.token}}

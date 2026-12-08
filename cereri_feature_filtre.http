@@ -1,0 +1,355 @@
+@hostname = localhost
+@port = 5253
+@baseUrl = http://{{hostname}}:{{port}}/api/v1
+
+### ==========================================
+### 1. CREARE CONTURI NOI
+### ==========================================
+
+### Creează Vânzătorul
+POST {{baseUrl}}/members
+Content-Type: application/json
+
+{
+  "firstName": "Elena",
+  "lastName": "Popescu",
+  "email": "elena.popescu@campus.ro",
+  "password": "ParolaElena123!"
+}
+> {%
+    client.global.set("newSellerId", response.body.id);
+%}
+
+
+### Creează Cumpărătorul
+POST {{baseUrl}}/members
+Content-Type: application/json
+
+{
+  "firstName": "Andrei",
+  "lastName": "Radu",
+  "email": "andrei.radu@campus.ro",
+  "password": "ParolaAndrei123!"
+}
+> {%
+    client.global.set("newBuyerId", response.body.id);
+%}
+
+
+### ==========================================
+### 2. TESTARE SECURITATE 
+### ==========================================
+
+### [EȘEC AȘTEPTAT] Încercare creare anunț FĂRĂ să fiu logat -> Trebuie să dea 401 Unauthorized
+POST {{baseUrl}}/listings
+Content-Type: application/json
+
+{
+  "sellerId": "{{newSellerId}}",
+  "title": "Monitor Dell 4K",
+  "category": "Electronics",
+  "condition": "New",
+  "ageInMonths": 2,
+  "price": 1200,
+  "currency": "RON"
+}
+
+
+### ==========================================
+### 3. AUTENTIFICARE (Obținere Token JWT)
+### ==========================================
+
+### Login Vânzător -> Obținem și salvăm token-ul automat
+# @name loginSeller
+POST {{baseUrl}}/members/login
+Content-Type: application/json
+
+{
+  "email": "elena.popescu@campus.ro",
+  "password": "ParolaElena123!"
+}
+> {%
+    client.global.set("sellerToken", response.body.token);
+%}
+
+
+### Login Cumpărător -> Obținem token pentru rezervare
+# @name loginBuyer
+POST {{baseUrl}}/members/login
+Content-Type: application/json
+
+{
+  "email": "andrei.radu@campus.ro",
+  "password": "ParolaAndrei123!"
+}
+> {%
+    client.global.set("buyerToken", response.body.token);
+%}
+
+
+### ==========================================
+### 4. ACȚIUNI SECURIZATE (Succes cu Token)
+### ==========================================
+
+### [SUCCES] Creare Anunt 1 - Monitor (Folosind token-ul Vânzătorului)
+POST {{baseUrl}}/listings
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+{
+  "sellerId": "{{newSellerId}}",
+  "title": "Monitor Dell 4K",
+  "category": "Electronics",
+  "condition": "New",
+  "ageInMonths": 2,
+  "price": 1200,
+  "currency": "RON"
+}
+> {%
+    client.global.set("monitorId", response.body.id);
+%}
+
+
+### [SUCCES] Vânzătorul publică anunțul
+POST {{baseUrl}}/listings/{{monitorId}}/publish
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+
+### [SUCCES] Cumpărătorul rezervă Monitorul (Folosind token-ul Cumpărătorului)
+POST {{baseUrl}}/listings/{{monitorId}}/reserve
+Content-Type: application/json
+Authorization: Bearer {{buyerToken}}
+
+{
+  "BuyerId": "{{newBuyerId}}"
+}
+
+
+### ==========================================
+### 5. RUTE PUBLICE SAU DE CITIRE
+### ==========================================
+
+### Listare toți membrii 
+GET {{baseUrl}}/members
+
+### Listare anunțuri 
+GET {{baseUrl}}/listings
+
+### [SUCCES] Cumpărătorul își verifică rezervările (Securizat)
+GET {{baseUrl}}/members/{{newBuyerId}}/reservations
+Authorization: Bearer {{buyerToken}}
+
+
+
+### ==========================================
+### 8 ANUNȚURI NOI (CREATE + PUBLISH -> ACTIVE)
+### ==========================================
+
+### Login cu Elena (Vânzător) -> salvează token-ul și ID-ul
+POST {{baseUrl}}/members/login
+Content-Type: application/json
+
+{
+  "email": "elena.popescu@campus.ro",
+  "password": "ParolaElena123!"
+}
+> {%
+    client.global.set("sellerToken", response.body.token);
+    if (response.body.memberId) {
+        client.global.set("newSellerId", response.body.memberId);
+    }
+%}
+
+
+### --- ANUNȚ 1 ---
+POST {{baseUrl}}/listings
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+{
+  "sellerId": "{{newSellerId}}",
+  "title": "Introduction to Algorithms (CLRS)",
+  "category": "Books",
+  "condition": "Good",
+  "ageInMonths": 18,
+  "price": 140,
+  "currency": "RON"
+}
+> {%
+    client.global.set("listing1Id", response.body.id);
+%}
+
+###
+POST {{baseUrl}}/listings/{{listing1Id}}/publish
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+
+### --- ANUNȚ 2 ---
+POST {{baseUrl}}/listings
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+{
+  "sellerId": "{{newSellerId}}",
+  "title": "Tastatură mecanică Keychron K2",
+  "category": "Electronics",
+  "condition": "New",
+  "ageInMonths": 2,
+  "price": 320,
+  "currency": "RON"
+}
+> {%
+    client.global.set("listing2Id", response.body.id);
+%}
+
+###
+POST {{baseUrl}}/listings/{{listing2Id}}/publish
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+
+### --- ANUNȚ 3 ---
+POST {{baseUrl}}/listings
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+{
+  "sellerId": "{{newSellerId}}",
+  "title": "MacBook Air M2 16GB RAM",
+  "category": "Laptops",
+  "condition": "Good",
+  "ageInMonths": 10,
+  "price": 4200,
+  "currency": "RON"
+}
+> {%
+    client.global.set("listing3Id", response.body.id);
+%}
+
+###
+POST {{baseUrl}}/listings/{{listing3Id}}/publish
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+
+### --- ANUNȚ 4 ---
+POST {{baseUrl}}/listings
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+{
+  "sellerId": "{{newSellerId}}",
+  "title": "Culegere Analiză Matematică",
+  "category": "Books",
+  "condition": "Worn",
+  "ageInMonths": 24,
+  "price": 55,
+  "currency": "RON"
+}
+> {%
+    client.global.set("listing4Id", response.body.id);
+%}
+
+###
+POST {{baseUrl}}/listings/{{listing4Id}}/publish
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+
+### --- ANUNȚ 5 ---
+POST {{baseUrl}}/listings
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+{
+  "sellerId": "{{newSellerId}}",
+  "title": "Cascǎ audio Sony WH-1000XM4",
+  "category": "Electronics",
+  "condition": "Good",
+  "ageInMonths": 14,
+  "price": 680,
+  "currency": "RON"
+}
+> {%
+    client.global.set("listing5Id", response.body.id);
+%}
+
+###
+POST {{baseUrl}}/listings/{{listing5Id}}/publish
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+
+### --- ANUNȚ 6 ---
+POST {{baseUrl}}/listings
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+{
+  "sellerId": "{{newSellerId}}",
+  "title": "ASUS ROG Zephyrus G14",
+  "category": "Laptops",
+  "condition": "New",
+  "ageInMonths": 3,
+  "price": 4800,
+  "currency": "RON"
+}
+> {%
+    client.global.set("listing6Id", response.body.id);
+%}
+
+###
+POST {{baseUrl}}/listings/{{listing6Id}}/publish
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+
+### --- ANUNȚ 7 ---
+POST {{baseUrl}}/listings
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+{
+  "sellerId": "{{newSellerId}}",
+  "title": "Clean Code - Robert C. Martin",
+  "category": "Books",
+  "condition": "New",
+  "ageInMonths": 4,
+  "price": 95,
+  "currency": "RON"
+}
+> {%
+    client.global.set("listing7Id", response.body.id);
+%}
+
+###
+POST {{baseUrl}}/listings/{{listing7Id}}/publish
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+
+### --- ANUNȚ 8 ---
+POST {{baseUrl}}/listings
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
+
+{
+  "sellerId": "{{newSellerId}}",
+  "title": "Docking station USB-C Dell WD19",
+  "category": "Electronics",
+  "condition": "Good",
+  "ageInMonths": 8,
+  "price": 410,
+  "currency": "RON"
+}
+> {%
+    client.global.set("listing8Id", response.body.id);
+%}
+
+
+###
+POST {{baseUrl}}/listings/{{listing8Id}}/publish
+Content-Type: application/json
+Authorization: Bearer {{sellerToken}}
