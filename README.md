@@ -317,7 +317,7 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
 ## 3. Backend — Rezervări, Securitate, Repository-uri & Gestionarea Erorilor (Vlad Bulgarescu)
 *Focus: Fiabilitatea backend-ului: rezervări robuste (inclusiv la concurență), autentificare/autorizare corectă, teste reale pe baza de date și răspunsuri de eroare consecvente.*
 
-- [ ] **Îmbunătățirea sistemului de rezervări** *(prioritate critică — rezervările sunt una dintre cele mai importante funcționalități ale unui marketplace)*:
+- [x] **Îmbunătățirea sistemului de rezervări** *(prioritate critică — rezervările sunt una dintre cele mai importante funcționalități ale unui marketplace)*:
   - Verificat și testat:
     - rezervarea unui anunț disponibil;
     - imposibilitatea rezervării unui anunț deja rezervat;
@@ -328,7 +328,7 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
     - comportamentul când două persoane încearcă simultan să rezerve același anunț;
     - tranzițiile invalide între stările rezervării.
   - În special: verificarea dacă operațiile concurente sunt protejate **și în baza de date**, nu doar în codul aplicației.
-- [ ] **Îmbunătățirea autentificării și securității:**
+- [x] **Îmbunătățirea autentificării și securității:**
   - Verificat:
     - hash-uirea parolelor cu un algoritm adecvat;
     - verificarea parolei fără stocarea parolei în clar;
@@ -338,7 +338,7 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
     - validarea și normalizarea adreselor de email;
     - protejarea împotriva accesului la resursele altui utilizator.
   - **Notă importantă:** autentificarea și autorizarea sunt lucruri diferite. Faptul că un utilizator este autentificat nu înseamnă că are dreptul să modifice orice anunț.
-- [ ] **Îmbunătățirea repository-urilor și a bazei de date:**
+- [x] **Îmbunătățirea repository-urilor și a bazei de date:**
   - Raportul de coverage arată acoperire redusă pentru:
     - `EfListingRepository` – 13,7%;
     - `EfMemberRepository` – 16,3%;
@@ -353,7 +353,7 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
     - concurență;
     - comportamentul când nu există rezultate.
   - Verificarea faptului că operațiile care modifică mai multe entități sunt tranzacționale.
-- [ ] **Îmbunătățirea validării și gestionării erorilor:**
+- [x] **Îmbunătățirea validării și gestionării erorilor:**
   - Comportament consecvent pentru:
     - ID-uri invalide;
     - câmpuri obligatorii lipsă;
@@ -457,10 +457,10 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
 > Notă build local: proiectul a fost urcat la **.NET 11** (refactor Luca/Alex); pe o mașină cu doar SDK .NET 10 nu compilează. Codul de chat a fost validat local prin retargetare temporară reversibilă la net10 (`dotnet build` curat, `dotnet test` **161/161**), apoi `.csproj`-urile au fost readuse la net11 fără diff. Pe .NET 11 SDK rulează direct.
 
 ### Vlad — Chat (Frontend UI) & Research AI
-- [ ] Componenta UI pentru lista de conversații (Tailwind CSS)
-- [ ] Componenta UI pentru fereastra de chat și bulele de mesaje
-- [ ] Integrare buton „Trimite mesaj” în pagina de detalii a anunțului
-- [ ] Research secțiune AI: pregătirea a 2–3 propuneri concrete și fezabile de extindere a funcționalităților AI din aplicație
+- [x] Componenta UI pentru lista de conversații (Tailwind CSS)
+- [x] Componenta UI pentru fereastra de chat și bulele de mesaje
+- [x] Integrare buton „Trimite mesaj” în pagina de detalii a anunțului
+- [x] Research secțiune AI: pregătirea a 2–3 propuneri concrete și fezabile de extindere a funcționalităților AI din aplicație — vezi [`AI_PROPOSALS.md`](./AI_PROPOSALS.md)
 
 ---
 

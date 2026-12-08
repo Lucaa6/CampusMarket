@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../../shared/api/problemDetails';
 import { isStaleSessionError, STALE_SESSION_MESSAGE } from '../../../shared/api/staleSession';
 import { ErrorBanner } from '../../../shared/components/ErrorBanner';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { useAuth } from '../../auth/context/AuthContext';
+import { chatApi } from '../../chat/api/chatApi';
 import { favoritesApi } from '../../favorites/api/favoritesApi';
 import { listingsApi } from '../api/listingsApi';
 import { getListingPrice, type ListingDto } from '../types/listing.types';
@@ -13,6 +14,7 @@ import { getListingImage } from '../utils/listingImages';
 export function ListingDetailsPage() {
     const { id } = useParams<{ id: string }>();
     const { user, isAuthenticated, logout } = useAuth();
+    const navigate = useNavigate();
 
     const [listing, setListing] = useState<ListingDto | null>(null);
     const [loading, setLoading] = useState(true);
@@ -24,6 +26,9 @@ export function ListingDetailsPage() {
 
     const [publishing, setPublishing] = useState(false);
     const [publishError, setPublishError] = useState<unknown>(null);
+
+    const [startingChat, setStartingChat] = useState(false);
+    const [chatError, setChatError] = useState<unknown>(null);
 
     const [isFavorite, setIsFavorite] = useState(false);
     const [favoriteBusy, setFavoriteBusy] = useState(false);
@@ -85,6 +90,25 @@ export function ListingDetailsPage() {
             }
         } finally {
             setFavoriteBusy(false);
+        }
+    };
+
+    const handleSendMessage = async () => {
+        if (!listing) return;
+        setStartingChat(true);
+        setChatError(null);
+        try {
+            const { conversationId } = await chatApi.startConversation(listing.id);
+            navigate(`/chat/${conversationId}`);
+        } catch (err) {
+            if (isStaleSessionError(err)) {
+                logout();
+                setChatError(new Error(STALE_SESSION_MESSAGE));
+            } else {
+                setChatError(err);
+            }
+        } finally {
+            setStartingChat(false);
         }
     };
 
@@ -230,7 +254,7 @@ export function ListingDetailsPage() {
                         </div>
 
                         <div className="mt-6 space-y-3">
-                            <ErrorBanner error={reserveError ?? publishError ?? favoriteError} />
+                            <ErrorBanner error={reserveError ?? publishError ?? favoriteError ?? chatError} />
 
                             {reserveSuccess && (
                                 <div className="rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-sm font-medium text-emerald-800">
@@ -270,6 +294,17 @@ export function ListingDetailsPage() {
                                         : listing.status === 'Active'
                                             ? 'Rezervă anunțul (48h)'
                                             : `Indisponibil (${listing.status})`}
+                                </button>
+                            )}
+
+                            {isAuthenticated && !isOwnListing && (
+                                <button
+                                    type="button"
+                                    onClick={handleSendMessage}
+                                    disabled={startingChat}
+                                    className="w-full rounded-full border border-zinc-300/80 bg-white/75 py-3.5 text-sm font-semibold text-zinc-900 shadow-sm transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {startingChat ? 'Se deschide conversația...' : '💬 Trimite mesaj vânzătorului'}
                                 </button>
                             )}
                         </div>

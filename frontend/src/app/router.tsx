@@ -10,6 +10,7 @@ import { ListingDetailsPage } from '../features/listings/pages/ListingDetailsPag
 import { MyListingsPage } from '../features/listings/pages/MyListingsPage';
 import { MyFavoritesPage } from '../features/favorites/pages/MyFavoritesPage';
 import { MyReservationsPage } from '../features/reservations/pages/MyReservationsPage';
+import { ChatPage } from '../features/chat/pages/ChatPage';
 
 export const router = createBrowserRouter([
     {
@@ -23,6 +24,8 @@ export const router = createBrowserRouter([
             { path: 'my-listings', element: <MyListingsPage /> },
             { path: 'my-reservations', element: <MyReservationsPage /> },
             { path: 'my-favorites', element: <MyFavoritesPage /> },
+            { path: 'chat', element: <ChatPage /> },
+            { path: 'chat/:conversationId', element: <ChatPage /> },
             { path: 'profile', element: <ProfilePage /> },
             { path: 'login', element: <LoginPage /> },
             { path: 'register', element: <RegisterPage /> },

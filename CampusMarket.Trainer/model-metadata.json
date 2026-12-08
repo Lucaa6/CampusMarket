@@ -1,6 +1,6 @@
 {
   "ModelType": "FastTreeRegression",
-  "CreatedAtUtc": "2026-11-30T21:51:56.3325303+00:00",
+  "CreatedAtUtc": "2026-12-08T21:13:11.2414771+00:00",
   "TrainingSamples": 2000,
   "Metrics": {
     "FastTree": {

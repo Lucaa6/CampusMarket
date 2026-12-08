@@ -1,43 +1,48 @@
 import { httpRequest } from '../../../shared/api/httpClient';
 import type {
-    Conversation,
-    MyConversationsResponse,
+    ConversationDto,
+    ConversationsResponse,
+    MessageDto,
     MessagesResponse,
-    SentMessage,
+    SendMessageRequest,
+    StartConversationResponse,
 } from '../types/chat.types';
 
-// Toate rutele sunt sub /api/v1/chat (prefixul /api/v1 e deja în VITE_API_BASE_URL).
-// Toate cer autentificare: tokenul JWT e adăugat automat de httpClient.
+/**
+ * Strat API pentru chat. Contractul JSON urmărește ce publică backend-ul (Andrei):
+ *
+ *   GET  /conversations                       -> { items: ConversationDto[] }
+ *   GET  /conversations/{id}/messages         -> { items: MessageDto[] }   (ordine cronologică)
+ *   POST /conversations/{id}/messages         -> MessageDto                (body: { content })
+ *   POST /listings/{listingId}/conversations  -> { conversationId }        (creează sau returnează existenta)
+ *
+ * Răspunsurile de tip listă sunt acceptate și ca array simplu, ca UI-ul să nu depindă de
+ * forma exactă a înfășurării.
+ */
+function unwrap<T>(res: T[] | { items?: T[] } | undefined): T[] {
+    if (!res) return [];
+    return Array.isArray(res) ? res : (res.items ?? []);
+}
+
 export const chatApi = {
-    // Pornește (sau întoarce existentă) o conversație pe un anunț.
-    // Utilizatorul curent devine cumpărător; vânzătorul e owner-ul anunțului.
-    // Vânzătorul nu poate porni conversație pe propriul anunț (400).
-    startConversation: (listingId: string) =>
-        httpRequest<Conversation>('/chat/conversations', {
+    getConversations: async (): Promise<ConversationDto[]> =>
+        unwrap(await httpRequest<ConversationsResponse | ConversationDto[]>('/conversations')),
+
+    getMessages: async (conversationId: string): Promise<MessageDto[]> =>
+        unwrap(
+            await httpRequest<MessagesResponse | MessageDto[]>(
+                `/conversations/${conversationId}/messages`
+            )
+        ),
+
+    sendMessage: (conversationId: string, content: string) =>
+        httpRequest<MessageDto>(`/conversations/${conversationId}/messages`, {
             method: 'POST',
-            body: { listingId },
+            body: { content } satisfies SendMessageRequest,
         }),
 
-    // Lista conversațiilor utilizatorului curent (ca buyer sau seller).
-    getMyConversations: () =>
-        httpRequest<MyConversationsResponse>('/chat/conversations'),
-
-    // Mesajele unei conversații, ordonate cronologic (cel mai vechi primul).
-    // pageSize: 1-100 (default 50). before: ISO timestamp pentru paginare spre mesaje mai vechi.
-    getMessages: (conversationId: string, opts?: { pageSize?: number; before?: string }) => {
-        const params = new URLSearchParams();
-        if (opts?.pageSize) params.set('pageSize', String(opts.pageSize));
-        if (opts?.before) params.set('before', opts.before);
-        const query = params.toString();
-        return httpRequest<MessagesResponse>(
-            `/chat/conversations/${conversationId}/messages${query ? `?${query}` : ''}`
-        );
-    },
-
-    // Trimite un mesaj. Doar participanții conversației pot (altfel 403).
-    sendMessage: (conversationId: string, body: string) =>
-        httpRequest<SentMessage>(`/chat/conversations/${conversationId}/messages`, {
+    startConversation: (listingId: string) =>
+        httpRequest<StartConversationResponse>(`/listings/${listingId}/conversations`, {
             method: 'POST',
-            body: { body },
         }),
 };

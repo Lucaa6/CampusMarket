@@ -1,9 +1,11 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../features/auth/context/AuthContext';
+import { useUnreadCount } from '../../features/chat/useUnreadCount';
 
 export function Navbar() {
     const { user, isAuthenticated, logout } = useAuth();
     const navigate = useNavigate();
+    const unread = useUnreadCount(isAuthenticated);
 
     const handleLogout = () => {
         logout();
@@ -47,6 +49,17 @@ export function Navbar() {
                             </NavLink>
                             <NavLink to="/my-favorites" className={navLinkClass}>
                                 Favorite
+                            </NavLink>
+                            <NavLink to="/chat" className={navLinkClass}>
+                                Mesaje
+                                {unread > 0 && (
+                                    <span
+                                        className="ml-1.5 rounded-full bg-zinc-900 px-1.5 py-0.5 text-[10px] font-semibold text-white"
+                                        aria-label={`${unread} mesaje necitite`}
+                                    >
+                                        {unread > 99 ? '99+' : unread}
+                                    </span>
+                                )}
                             </NavLink>
                         </>
                     )}

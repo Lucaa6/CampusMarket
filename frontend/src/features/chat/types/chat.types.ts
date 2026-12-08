@@ -1,52 +1,40 @@
-// Tipuri pentru modulul de Chat (vânzător ↔ cumpărător).
-// Reflectă 1:1 DTO-urile din backend (Features/Chat/*).
-
-// Răspuns la POST /chat/conversations (StartConversationResponse)
-export interface Conversation {
-    id: string;
-    listingId: string;
-    buyerId: string;
-    sellerId: string;
-    createdAt: string; // ISO 8601
-}
-
-// Un element din GET /chat/conversations (ConversationItem)
-export interface ConversationListItem {
+export interface ConversationDto {
     id: string;
     listingId: string;
     listingTitle: string;
+    /** Celălalt participant la conversație (față de utilizatorul curent). */
     otherMemberId: string;
     otherMemberName: string;
-    currentUserIsBuyer: boolean;
-    createdAt: string; // ISO 8601
+    lastMessage?: string | null;
+    lastMessageAt?: string | null;
+    unreadCount?: number;
 }
 
-// GET /chat/conversations (GetMyConversationsResponse)
-export interface MyConversationsResponse {
-    count: number;
-    conversations: ConversationListItem[];
-}
-
-// Un mesaj din GET /chat/conversations/{id}/messages (MessageItem)
-export interface ChatMessage {
+export interface MessageDto {
     id: string;
+    conversationId: string;
     senderId: string;
-    body: string;
-    sentAt: string; // ISO 8601
+    content: string;
+    sentAt: string;
 }
 
-// GET /chat/conversations/{id}/messages (GetMessagesResponse)
+export interface ConversationsResponse {
+    items: ConversationDto[];
+}
+
 export interface MessagesResponse {
-    conversationId: string;
-    count: number;
-    messages: ChatMessage[];
+    items: MessageDto[];
 }
 
-// Răspuns la POST /chat/conversations/{id}/messages (SendMessageResponse)
-export interface SentMessage {
-    id: string;
+export interface StartConversationResponse {
     conversationId: string;
-    senderId: string;
-    body: string;
-    sentAt: string; // ISO 8601
+}
+
+export interface SendMessageRequest {
+    content: string;
+}
+
+/** Mesaj așa cum îl ține UI-ul: poate fi încă în curs de trimitere sau eșuat. */
+export interface LocalMessage extends MessageDto {
+    status?: 'sending' | 'failed';
 }
