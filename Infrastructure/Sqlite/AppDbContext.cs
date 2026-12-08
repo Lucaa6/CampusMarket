@@ -1,3 +1,4 @@
+using CampusMarket.Domain.Chat;
 using CampusMarket.Domain.Listings;
 using CampusMarket.Domain.Members;
 using CampusMarket.Domain.Reservations;
@@ -14,6 +15,8 @@ public sealed class AppDbContext : DbContext
     public DbSet<Listing> Listings => Set<Listing>();
     public DbSet<Member> Members => Set<Member>();
     public DbSet<Reservation> Reservations => Set<Reservation>();
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+    public DbSet<Message> Messages => Set<Message>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

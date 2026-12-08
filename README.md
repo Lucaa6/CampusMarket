@@ -447,10 +447,14 @@ Error mapping: the domain throws `ArgumentException` for invalid data (→ 400) 
 - [ ] Review & sync cu Luca pe toate modificările de refactor 
 
 ### Andrei — Chat (Backend & Integrare API)
-- [ ] Modelare entități și tabele SQLite pentru conversații și mesaje
-- [ ] Implementare endpoint-uri pentru trimitere/citire mesaje și autorizare (doar participanții conversației)
-- [ ] Configurare comunicare în timp real (SignalR sau polling)
-- [ ] Implementare strat API în frontend (`chatApi.ts`) și documentarea structurii JSON pentru integrarea cu UI-ul
+- [x] **Modelare entități și tabele SQLite pentru conversații și mesaje:** `Conversation` (ListingId, BuyerId, SellerId, CreatedAt) și `Message` (ConversationId, SenderId, Body, SentAt) în `Domain/Chat/`. Configurări EF în `Infrastructure/Sqlite/Configurations/` — index unic pe `(ListingId, BuyerId)` (o conversație per pereche), cascade delete pe mesaje, `ValueGeneratedNever` pe id-uri ca restul entităților.
+- [x] **Endpoint-uri trimitere/citire mesaje + autorizare (doar participanții):** 4 vertical slices sub `Features/Chat/` — `StartConversation`, `SendMessage`, `GetMessages`, `GetMyConversations`. Autorizare pe ownership via `GetMemberId()` din JWT + `Conversation.IsParticipant(...)`: un neparticipant primește **403**; vânzătorul nu poate porni conversație pe propriul anunț (**400**); conversație inexistentă **404**. 11 teste unitare noi (succes + 403 + 404 + validare), suita completă **161/161 verde**.
+- [x] **Comunicare în timp real:** **polling** pe `GetMessages` (contract stabil, testabil; upgrade opțional la SignalR fără a schimba contractul). Paginare cursor pe `before` + `pageSize` (1–100).
+- [x] **Strat API în frontend (`chatApi.ts`) + documentarea structurii JSON:** `frontend/src/features/chat/api/chatApi.ts` + tipuri în `types/chat.types.ts` (reflectă 1:1 DTO-urile). Structura JSON documentată pentru Vlad în `docs/CHAT_API.md`; demo end-to-end în `demo_chat.http`.
+
+> Rute: `POST /api/v1/chat/conversations` (start/get), `GET /api/v1/chat/conversations` (lista mea), `POST /api/v1/chat/conversations/{id}/messages` (trimite), `GET /api/v1/chat/conversations/{id}/messages?pageSize=&before=` (citește). Toate cer Bearer token.
+>
+> Notă build local: proiectul a fost urcat la **.NET 11** (refactor Luca/Alex); pe o mașină cu doar SDK .NET 10 nu compilează. Codul de chat a fost validat local prin retargetare temporară reversibilă la net10 (`dotnet build` curat, `dotnet test` **161/161**), apoi `.csproj`-urile au fost readuse la net11 fără diff. Pe .NET 11 SDK rulează direct.
 
 ### Vlad — Chat (Frontend UI) & Research AI
 - [ ] Componenta UI pentru lista de conversații (Tailwind CSS)

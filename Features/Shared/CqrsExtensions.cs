@@ -19,6 +19,10 @@ using CampusMarket.Features.Members.UpdateMember;
 using CampusMarket.Features.Reservations.CancelReservation;
 using CampusMarket.Features.Reservations.ExpireReservations;
 using CampusMarket.Features.Members.Login;
+using CampusMarket.Features.Chat.StartConversation;
+using CampusMarket.Features.Chat.SendMessage;
+using CampusMarket.Features.Chat.GetMessages;
+using CampusMarket.Features.Chat.GetMyConversations;
 
 namespace CampusMarket.Features.Shared;
 
@@ -50,6 +54,11 @@ public static class CqrsExtensions
         services.AddScoped<ICommandHandler<ExpireReservationsCommand, Result<ExpireReservationsResponse>>, ExpireReservationsHandler>();
         
         services.AddScoped<ICommandHandler<LoginCommand, Result<LoginResponse>>, LoginHandler>();
+
+        services.AddScoped<ICommandHandler<StartConversationCommand, Result<StartConversationResponse>>, StartConversationHandler>();
+        services.AddScoped<ICommandHandler<SendMessageCommand, Result<SendMessageResponse>>, SendMessageHandler>();
+        services.AddScoped<IQueryHandler<GetMessagesQuery, Result<GetMessagesResponse>>, GetMessagesHandler>();
+        services.AddScoped<IQueryHandler<GetMyConversationsQuery, Result<GetMyConversationsResponse>>, GetMyConversationsHandler>();
 
         return services;
     }

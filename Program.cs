@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using CampusMarket.Features.Chat;
 using CampusMarket.Features.Listings;
 using CampusMarket.Features.Listings.PriceSuggestion;
 using CampusMarket.Features.Members;
@@ -51,6 +52,7 @@ app.MapHealthChecks("/health");
 app.MapListingsEndpoints();
 app.MapMembersEndpoints();
 app.MapReservationsEndpoints();
+app.MapChatEndpoints();
 app.MapUploadImageEndpoint();
 
 app.Run();

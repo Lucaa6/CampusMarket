@@ -1,4 +1,5 @@
 using System.Text;
+using CampusMarket.Domain.Chat;
 using CampusMarket.Domain.Common;
 using CampusMarket.Domain.Listings;
 using CampusMarket.Domain.Members;
@@ -28,6 +29,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IListingRepository, EfListingRepository>();
         services.AddScoped<IMemberRepository, EfMemberRepository>();
         services.AddScoped<IReservationRepository, EfReservationRepository>();
+        services.AddScoped<IChatRepository, EfChatRepository>();
         services.AddScoped<MemberDirectory>();
         services.AddScoped<IFileStorageService, LocalFileStorageService>();
 
