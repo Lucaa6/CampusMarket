@@ -33,7 +33,7 @@ public sealed class GetMessagesHandlerTests
             new GetMessagesQuery(_conversation.Id, _buyerId, 50, null), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
-        result.Value!.Messages.Select(m => m.Body).Should().ContainInOrder("primul", "al doilea");
+        result.Value!.Items.Select(m => m.Content).Should().ContainInOrder("primul", "al doilea");
     }
 
     [Fact]

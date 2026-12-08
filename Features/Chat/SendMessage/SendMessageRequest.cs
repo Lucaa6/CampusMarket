@@ -1,3 +1,3 @@
 namespace CampusMarket.Features.Chat.SendMessage;
 
-public sealed record SendMessageRequest(string Body);
+public sealed record SendMessageRequest(string Content);

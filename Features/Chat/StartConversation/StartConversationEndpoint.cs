@@ -7,11 +7,12 @@ namespace CampusMarket.Features.Chat.StartConversation;
 
 public static class StartConversationEndpoint
 {
+    // Frontend-ul apelează POST /listings/{listingId}/conversations (fără body).
     public static void Map(RouteGroupBuilder group) =>
-        group.MapPost("/conversations", Handle).WithName("StartConversation");
+        group.MapPost("/listings/{listingId:guid}/conversations", Handle).WithName("StartConversation");
 
     private static async Task<Results<Ok<StartConversationResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>, ProblemHttpResult>> Handle(
-        StartConversationRequest request,
+        Guid listingId,
         ClaimsPrincipal user,
         ICommandHandler<StartConversationCommand, Result<StartConversationResponse>> handler,
         CancellationToken cancellationToken)
@@ -20,7 +21,7 @@ public static class StartConversationEndpoint
         if (currentUserId is null)
             return ProblemResults.Forbidden("Missing or invalid user identity in the token.");
 
-        var result = await handler.HandleAsync(new StartConversationCommand(request.ListingId, currentUserId.Value), cancellationToken);
+        var result = await handler.HandleAsync(new StartConversationCommand(listingId, currentUserId.Value), cancellationToken);
 
         if (result.IsSuccess)
             return TypedResults.Ok(result.Value!);

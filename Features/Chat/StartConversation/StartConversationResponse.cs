@@ -1,14 +1,8 @@
-using CampusMarket.Domain.Chat;
-
 namespace CampusMarket.Features.Chat.StartConversation;
 
-public sealed record StartConversationResponse(
-    Guid Id,
-    Guid ListingId,
-    Guid BuyerId,
-    Guid SellerId,
-    DateTimeOffset CreatedAt)
+// Frontend-ul așteaptă doar id-ul conversației.
+public sealed record StartConversationResponse(Guid ConversationId)
 {
-    public static StartConversationResponse From(Conversation conversation) =>
-        new(conversation.Id, conversation.ListingId, conversation.BuyerId, conversation.SellerId, conversation.CreatedAt);
+    public static StartConversationResponse From(CampusMarket.Domain.Chat.Conversation conversation) =>
+        new(conversation.Id);
 }

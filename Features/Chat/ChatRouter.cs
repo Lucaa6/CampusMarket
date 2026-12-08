@@ -9,8 +9,13 @@ public static class ChatRouter
 {
     public static IEndpointRouteBuilder MapChatEndpoints(this IEndpointRouteBuilder app)
     {
-        // Every chat action requires an authenticated participant.
-        var group = app.MapGroup("/api/v1/chat").WithTags("Chat").RequireAuthorization();
+        // Rutele de chat stau direct sub /api/v1 (ca să se potrivească cu chatApi.ts din frontend):
+        //   POST /api/v1/listings/{listingId}/conversations
+        //   GET  /api/v1/conversations
+        //   GET  /api/v1/conversations/{id}/messages
+        //   POST /api/v1/conversations/{id}/messages
+        // Toate cer un participant autentificat.
+        var group = app.MapGroup("/api/v1").WithTags("Chat").RequireAuthorization();
 
         StartConversationEndpoint.Map(group);
         GetMyConversationsEndpoint.Map(group);

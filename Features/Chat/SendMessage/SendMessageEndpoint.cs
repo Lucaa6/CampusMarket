@@ -21,7 +21,7 @@ public static class SendMessageEndpoint
         if (currentUserId is null)
             return ProblemResults.Forbidden("Missing or invalid user identity in the token.");
 
-        var result = await handler.HandleAsync(new SendMessageCommand(id, currentUserId.Value, request.Body), cancellationToken);
+        var result = await handler.HandleAsync(new SendMessageCommand(id, currentUserId.Value, request.Content), cancellationToken);
 
         if (result.IsSuccess)
             return TypedResults.Ok(result.Value!);

@@ -12,7 +12,6 @@ public static class GetMessagesEndpoint
 
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/conversations/{id:guid}/messages", Handle).WithName("GetMessages");
-
     private static async Task<Results<Ok<GetMessagesResponse>, NotFound<ProblemDetails>, BadRequest<ProblemDetails>, ProblemHttpResult>> Handle(
         Guid id,
         ClaimsPrincipal user,

@@ -2,17 +2,17 @@ using CampusMarket.Domain.Chat;
 
 namespace CampusMarket.Features.Chat.GetMessages;
 
+// „MessageDto" plat, așa cum îl așteaptă frontend-ul (câmp text = `content`).
 public sealed record MessageItem(
     Guid Id,
+    Guid ConversationId,
     Guid SenderId,
-    string Body,
+    string Content,
     DateTimeOffset SentAt)
 {
     public static MessageItem From(Message message) =>
-        new(message.Id, message.SenderId, message.Body, message.SentAt);
+        new(message.Id, message.ConversationId, message.SenderId, message.Body, message.SentAt);
 }
 
-public sealed record GetMessagesResponse(
-    Guid ConversationId,
-    int Count,
-    IReadOnlyList<MessageItem> Messages);
+// Frontend-ul citește lista din câmpul `items`.
+public sealed record GetMessagesResponse(IReadOnlyList<MessageItem> Items);

@@ -23,7 +23,7 @@ public sealed class SendMessageHandler(
         Message message;
         try
         {
-            message = conversation.AddMessage(command.SenderId, command.Body, _timeProvider.GetUtcNow());
+            message = conversation.AddMessage(command.SenderId, command.Content, _timeProvider.GetUtcNow());
         }
         catch (ArgumentException ex)
         {

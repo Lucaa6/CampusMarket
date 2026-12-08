@@ -21,6 +21,6 @@ public sealed class GetMessagesHandler(
         var messages = await _chatRepository.GetMessagesAsync(query.ConversationId, query.PageSize, query.Before, cancellationToken);
         var items = messages.Select(MessageItem.From).ToList();
 
-        return Result<GetMessagesResponse>.Success(new GetMessagesResponse(query.ConversationId, items.Count, items));
+        return Result<GetMessagesResponse>.Success(new GetMessagesResponse(items));
     }
 }

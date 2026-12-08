@@ -36,16 +36,21 @@ public sealed class GetMyConversationsHandler(
                 ? "Unknown user"
                 : $"{otherMember.FirstName} {otherMember.LastName}".Trim();
 
+            // Ultimul mesaj din fir pentru previzualizarea din lista de conversații.
+            var lastMessages = await _chatRepository.GetMessagesAsync(conversation.Id, 1, null, cancellationToken);
+            var last = lastMessages.Count > 0 ? lastMessages[^1] : null;
+
             items.Add(new ConversationItem(
                 conversation.Id,
                 conversation.ListingId,
                 listing?.Title ?? "Deleted listing",
                 otherMemberId,
                 otherName,
-                conversation.BuyerId == query.CurrentUserId,
-                conversation.CreatedAt));
+                last?.Body,
+                last?.SentAt,
+                UnreadCount: 0));
         }
 
-        return Result<GetMyConversationsResponse>.Success(new GetMyConversationsResponse(items.Count, items));
+        return Result<GetMyConversationsResponse>.Success(new GetMyConversationsResponse(items));
     }
 }

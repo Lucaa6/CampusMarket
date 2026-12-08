@@ -28,9 +28,7 @@ public sealed class StartConversationHandlerTests
         var result = await _handler.HandleAsync(new StartConversationCommand(listing.Id, buyerId), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
-        result.Value!.BuyerId.Should().Be(buyerId);
-        result.Value.SellerId.Should().Be(sellerId);
-        result.Value.ListingId.Should().Be(listing.Id);
+        result.Value!.ConversationId.Should().NotBeEmpty();
     }
 
     [Fact]
@@ -45,7 +43,7 @@ public sealed class StartConversationHandlerTests
         var second = await _handler.HandleAsync(new StartConversationCommand(listing.Id, buyerId), CancellationToken.None);
 
         second.IsSuccess.Should().BeTrue();
-        second.Value!.Id.Should().Be(first.Value!.Id);
+        second.Value!.ConversationId.Should().Be(first.Value!.ConversationId);
     }
 
     [Fact]

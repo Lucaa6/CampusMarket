@@ -1,6 +1,6 @@
 ### Demo Chat — conversație vânzător ↔ cumpărător
 ### Rulează pașii în ordine. Toate rutele de chat cer Bearer token (login întâi).
-### Rute: /api/v1/chat/...
+### Rute: /api/v1/...
 
 @baseUrl = http://localhost:5253
 
@@ -66,50 +66,37 @@ Content-Type: application/json
 POST {{baseUrl}}/api/v1/listings/{{createListing.response.body.id}}/publish
 Authorization: Bearer {{loginSeller.response.body.token}}
 
-### 7. Cumpărătorul pornește o conversație pe anunț
+### 7. Cumpărătorul pornește o conversație pe anunț (fără body)
 # @name startConversation
-POST {{baseUrl}}/api/v1/chat/conversations
+POST {{baseUrl}}/api/v1/listings/{{createListing.response.body.id}}/conversations
 Authorization: Bearer {{loginBuyer.response.body.token}}
-Content-Type: application/json
-
-{
-  "listingId": "{{createListing.response.body.id}}"
-}
 
 ### 8. Vânzătorul NU poate porni conversație pe propriul anunț -> 400
-POST {{baseUrl}}/api/v1/chat/conversations
+POST {{baseUrl}}/api/v1/listings/{{createListing.response.body.id}}/conversations
 Authorization: Bearer {{loginSeller.response.body.token}}
-Content-Type: application/json
 
-{
-  "listingId": "{{createListing.response.body.id}}"
-}
-
-### 9. Cumpărătorul trimite primul mesaj
-POST {{baseUrl}}/api/v1/chat/conversations/{{startConversation.response.body.id}}/messages
+### 9. Cumpărătorul trimite primul mesaj (camp: content)
+POST {{baseUrl}}/api/v1/conversations/{{startConversation.response.body.conversationId}}/messages
 Authorization: Bearer {{loginBuyer.response.body.token}}
 Content-Type: application/json
 
 {
-  "body": "Salut! Mai este disponibilă cartea?"
+  "content": "Salut! Mai este disponibilă cartea?"
 }
 
 ### 10. Vânzătorul răspunde
-POST {{baseUrl}}/api/v1/chat/conversations/{{startConversation.response.body.id}}/messages
+POST {{baseUrl}}/api/v1/conversations/{{startConversation.response.body.conversationId}}/messages
 Authorization: Bearer {{loginSeller.response.body.token}}
 Content-Type: application/json
 
 {
-  "body": "Da, este disponibilă. O poți ridica din campus."
+  "content": "Da, este disponibilă. O poți ridica din campus."
 }
 
-### 11. Citește firul de mesaje (cronologic)
-GET {{baseUrl}}/api/v1/chat/conversations/{{startConversation.response.body.id}}/messages
+### 11. Citește firul de mesaje (cronologic, în items[])
+GET {{baseUrl}}/api/v1/conversations/{{startConversation.response.body.conversationId}}/messages
 Authorization: Bearer {{loginBuyer.response.body.token}}
 
-### 12. Lista conversațiilor cumpărătorului
-GET {{baseUrl}}/api/v1/chat/conversations
+### 12. Lista conversațiilor cumpărătorului (în items[])
+GET {{baseUrl}}/api/v1/conversations
 Authorization: Bearer {{loginBuyer.response.body.token}}
-
-### 13. Un terț (vânzătorul altui cont) NU poate citi conversația -> 403
-### (înregistrează un al treilea membru, login, apoi încearcă GET pe conversația de mai sus — primește 403 Forbidden)

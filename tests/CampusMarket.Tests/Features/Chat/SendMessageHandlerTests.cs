@@ -29,7 +29,7 @@ public sealed class SendMessageHandlerTests
             new SendMessageCommand(_conversation.Id, _buyerId, "Salut, mai e disponibil?"), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
-        result.Value!.Body.Should().Be("Salut, mai e disponibil?");
+        result.Value!.Content.Should().Be("Salut, mai e disponibil?");
         result.Value.SenderId.Should().Be(_buyerId);
     }
 
